@@ -1,2 +1,1 @@
-# Qinghe-Ledger-Mobile
-青禾记账软件
+青禾记账软件手机版
