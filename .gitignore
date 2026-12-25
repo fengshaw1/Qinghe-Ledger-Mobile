@@ -1,0 +1,12 @@
+build/
+.gradle/
+.idea/
+local.properties
+*.jks
+*.p12
+signing/
+*.apk
+*.idsig
+tooling/
+tests/.cache/
+tests/node_modules/

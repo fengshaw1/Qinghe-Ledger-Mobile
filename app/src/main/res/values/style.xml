@@ -1,0 +1,12 @@
+<resources>
+    <color name="forest">#07826A</color>
+    <style name="Theme.Qinghe" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">#F6F8F7</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">#F6F8F7</item>
+        <item name="android:colorAccent">@color/forest</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

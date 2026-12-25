@@ -1,0 +1,23 @@
+青禾记账 1.1.0
+
+The following components are provided under the Apache License, Version 2.0.
+See LICENSE-Apache-2.0.txt for the license text.
+
+ZXing Core 3.5.3 — ZXing authors
+https://github.com/zxing/zxing
+
+OkHttp 4.12.0 and Okio JVM 3.6.0 — Square, Inc. and contributors
+https://github.com/square/okhttp
+https://github.com/square/okio
+
+Kotlin Standard Library 1.9.10 and Java Annotations 13.0 — JetBrains s.r.o. and contributors
+https://github.com/JetBrains/kotlin
+https://github.com/JetBrains/java-annotations
+
+The original OkHttp JAR also includes the following notice.
+
+Note that publicsuffixes.gz is compiled from The Public Suffix List:
+https://publicsuffix.org/list/public_suffix_list.dat
+
+It is subject to the terms of the Mozilla Public License, v. 2.0:
+https://mozilla.org/MPL/2.0/

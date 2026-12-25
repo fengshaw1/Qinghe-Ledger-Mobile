@@ -1,0 +1,28 @@
+#computers{z-index:6}
+.deskBody{padding:10px var(--g) 36px}
+.deskIntro,.host{padding:22px 20px;margin-bottom:16px;overflow-wrap:anywhere}
+.deskIntro{text-align:center;padding-bottom:16px}
+.deskArt{display:block;color:var(--accent);width:186px;max-width:68%;margin:7px auto 22px}
+.deskBody p{font-size:14px;color:var(--soft);line-height:1.75;margin:8px 0}
+.deskBody p.negative{color:var(--red)}
+.deskBody .full{width:100%;margin-top:8px}
+.deskIntro .primary{margin-top:15px}
+.deskInfo{margin:22px 6px 18px}
+.deskInfo h3,.host .row{display:flex;align-items:center;font-size:15px;color:var(--rich)}
+.deskInfo svg,.host svg,.deskWarning svg{margin-right:8px}
+.host h2{margin-top:15px}
+.host p{margin:4px 0 8px}
+.hostActions{display:flex;border-top:1px solid var(--line);margin-top:15px;padding-top:7px;gap:12px}
+.hostActions button:last-child{margin-left:auto;color:var(--red)}
+.host{padding-bottom:9px}
+.deskLabel{margin:0 2px 12px}
+.finger,.checkCode{font:600 17px/1.4 monospace;color:var(--rich);letter-spacing:.5px}
+.deskIntro .finger{background:var(--tint);border-radius:12px;padding:12px 0;margin:14px 0}
+.checkCode{display:block;font-size:26px;letter-spacing:2px}
+.stepTitle{color:var(--soft);margin:14px 0 8px;font-size:14px}
+.deskRound{width:58px;height:58px;border-radius:21px;color:var(--accent);background:var(--tint);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.deskWarning{display:flex;align-items:center;font-size:14px;line-height:1.65;padding:13px;background:var(--tint);color:var(--rich);margin-bottom:16px;border-radius:14px}
+#ttl{font-size:13px;color:var(--rich);display:block;margin-bottom:6px}
+.pairCode{margin-top:14px}
+.sharing #nav [data-k="me"] span{font-weight:700;color:var(--rich)}
+@media(max-width:359px){.deskIntro,.host{padding-left:14px;padding-right:14px}.finger{font-size:15px}}

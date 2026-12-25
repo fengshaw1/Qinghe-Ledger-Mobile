@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'cn.qinghe.ledger'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'cn.qinghe.ledger'
+        minSdk 29
+        targetSdk 35
+        versionCode 5
+        versionName '1.1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}
