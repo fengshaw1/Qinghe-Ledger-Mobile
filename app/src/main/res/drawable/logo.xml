@@ -1,5 +1,15 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M29,46 Q42,44 52,52 L52,79 Q42,72 29,73 Z M79,46 Q66,44 56,52 L56,79 Q66,72 79,73 Z"/>
-    <path android:fillColor="#C6F095" android:pathData="M55,45 Q55,27 74,27 Q73,44 55,45 M51,45 Q50,32 36,32 Q37,45 51,45"/>
-    <path android:strokeColor="#07826A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M36,54 L44,56 M36,61 L44,63"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="72" android:viewportHeight="72">
+    <!-- Center the 48-unit artwork from Qinghe-Ledger-Desktop/build/icon.py in the 72dp visible area. -->
+    <group android:translateX="12" android:translateY="12">
+        <path android:fillColor="#C5F485"
+            android:pathData="M23.2,23 C21,14 27,9 37,9 C37,18 32,23 23.2,23 Z"/>
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M22.6,26 C14,26 10,22 10,14 C18,14 23,18 22.6,26 Z"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="3"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M10,28 C15,28 19,29.5 24,34 C29,29.5 33,28 38,28
+                              M10,34 C15,34 19,35.5 24,39 C29,35.5 33,34 38,34"/>
+    </group>
 </vector>
