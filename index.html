@@ -2,133 +2,99 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
-<title>青禾记账 · Android 1.1.0 下载</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="青禾记账 Android 版，离线记录日常收支。查看安卓版 APK、更新说明和 SHA-256 校验值。">
+<meta name="theme-color" content="#f7faf6">
+<title>青禾记账手机版 · Android 下载</title>
+<link rel="icon" href="assets/qinghe.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f9faf5;color:#153c32;font:16px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-main,header,footer{width:min(1024px,88%);margin:auto}
-header,.brand,.link,.action,footer,.row{display:flex;align-items:center;gap:10px}
+:root{color-scheme:light;scroll-behavior:smooth}
+body{margin:0;background:#f7faf6;color:#163d35;font:16px/1.75 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+header,main,footer{width:min(1100px,90%);margin:auto}
+header,footer,.brand,.nav,.actions,.row,.totals{display:flex;align-items:center;gap:14px}
 header,footer,.row{justify-content:space-between}
-header{height:92px;border-bottom:1px solid #d7e2d9}
-.brand{font-size:20px;font-weight:750;letter-spacing:.04em}
-a{color:#00654f;text-underline-offset:4px}
-.link{text-decoration:none;font-size:15px;gap:6px}
-.link:hover{text-decoration:underline}
-a:focus-visible{outline:3px solid #bd631d;outline-offset:5px}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:24px;padding:64px 0 54px}
-.eyebrow{font-weight:650;color:#00765b;letter-spacing:.09em;font-size:14px}
-h1{font-size:clamp(42px,5.6vw,72px);line-height:1.15;margin:14px 0;letter-spacing:.035em}
-p{margin:0;color:#476058}
-.intro{font-size:18px;max-width:24em}
-.action{margin:30px 0 13px;gap:20px;flex-wrap:wrap}
-.download{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#006c52;border-radius:14px;text-decoration:none;color:white;font-weight:700;padding:15px 26px;font-size:17px;box-shadow:0 5px 12px #0b51411a}
-.download:hover{background:#004c3d}
-small,.access,footer{color:#516860;font-size:14px}
-.art{display:block;width:100%;height:auto}
-.guide{display:grid;grid-template-columns:1fr 1fr;gap:40px;border-top:1px solid #d7e2d9;padding:34px 0}
-h2{font-size:19px;line-height:1.5;margin:0 0 10px}
-.guide p{font-size:15px}
-.check{background:#e9f2ea;border-radius:18px;padding:22px 28px}
-.row h2{font-size:16px;margin:0}
-code{display:block;overflow-wrap:anywhere;font:15px/1.6 Consolas,monospace;user-select:all;margin-top:10px}
-footer{padding:24px 0 42px;flex-wrap:wrap}
-@media(max-width:760px){
-header{height:74px}.brand{font-size:18px}.link{font-size:14px}
-.hero{display:flex;flex-direction:column-reverse;align-items:stretch;gap:10px;padding:14px 0 30px}
-.art{max-width:272px;margin:auto}.intro{font-size:16px}
-.guide{grid-template-columns:1fr;gap:22px;padding:26px 0}
-.action{margin:22px 0 12px;gap:12px}.download{padding:13px 20px}
-.check{padding:18px}.row{flex-wrap:wrap}code{font-size:14px}footer{gap:4px 20px;font-size:13px}
-}
-@media(max-width:380px){.download{width:100%}.action{gap:6px}.art{max-width:220px}}
+header{min-height:76px;padding:14px 0;border-bottom:1px solid #dce7df}
+.brand{gap:10px;font-size:20px;font-weight:750;letter-spacing:.025em;text-decoration:none}
+.brand img{width:38px;height:38px}
+.nav{gap:22px}.nav a,a{color:#006955;text-underline-offset:4px}
+a:hover{color:#064236}.nav a{text-decoration:none;font-size:14px;font-weight:600}
+a:focus-visible,summary:focus-visible{outline:3px solid #c3791b;outline-offset:4px;border-radius:3px}
+.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:7%;align-items:center;padding:68px 0 58px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,5.2vw,62px);letter-spacing:-.045em;line-height:1.2;margin:12px 0 18px}
+em{color:#00765d;font-style:normal}.meta{color:#146754;font-weight:650;letter-spacing:.08em;font-size:14px}
+.intro{font-size:18px;max-width:29em}p,footer,.muted{color:#4c675f}small,.muted,footer{font-size:14px}
+.actions{flex-wrap:wrap;gap:12px;margin:24px 0 11px}
+.actions a{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border:1px solid #00715b;border-radius:10px;font-weight:650;text-decoration:none}
+.actions a:first-child{background:#00715b;color:#fff}.actions a:first-child:hover{background:#124e42}
+.preview{margin:0;background:#e5f1e8;border:1px solid #dce7df;border-radius:22px;padding:13px;box-shadow:0 16px 36px #163d3510}
+.preview img{display:block;width:min(100%,330px);height:auto;margin:auto;border-radius:14px}
+.caption{padding:9px 5px 0;text-align:center;font-size:13px;color:#4c675f}
+section+section{padding:32px 0;border-top:1px solid #dce7df}h2{font-size:25px;line-height:1.4}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:20px 0 0}
+h3{font-size:17px;margin-bottom:6px}.features p,.guide p{font-size:15px}
+.screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:19px}
+.screens figure{margin:0;min-width:0}.screens img{display:block;width:100%;height:260px;object-fit:cover;object-position:top;background:#edf3ed;border:1px solid #dce7df;border-radius:15px}
+.screens figcaption{padding-top:6px;text-align:center;color:#4c675f;font-size:13px}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:7%;padding:32px 0}
+.guide h2{font-size:19px;margin-bottom:7px}
+.check{background:#e8f2e9;border-radius:14px;padding:18px 22px;margin:28px 0 34px}
+.row{gap:14px;flex-wrap:wrap}.row h2{font-size:17px}.row a{font-size:14px}
+code{display:block;overflow-wrap:anywhere;user-select:all;font:14px/1.65 ui-monospace,Consolas,monospace;margin-top:10px}
+footer{flex-wrap:wrap;gap:8px 20px;padding:20px 0 30px;border-top:1px solid #dce7df}
+@media(max-width:760px){header,main,footer{width:min(100% - 36px,520px)}header{min-height:68px}.brand{font-size:18px}.brand img{width:34px;height:34px}.nav{gap:13px}.nav a{font-size:13px}.hero{display:flex;flex-direction:column-reverse;align-items:stretch;gap:18px;padding:22px 0 32px}h1{font-size:clamp(38px,11vw,52px)}.intro{font-size:16px}.preview{max-width:390px;align-self:center;width:100%;padding:9px}.preview img{width:min(100%,270px)}.caption{font-size:12px}.features{grid-template-columns:1fr;gap:17px}.screens{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.screens img{height:245px}.guide{grid-template-columns:1fr;gap:20px;padding:25px 0}.actions{gap:9px}.actions a{padding:11px 15px}.check{padding:16px;margin:23px 0 27px}footer{font-size:13px}}
+@media(max-width:380px){header,main,footer{width:calc(100% - 28px)}.brand{font-size:16px;gap:7px}.nav{gap:9px}.nav a{font-size:12px}.actions a{padding:10px 12px;font-size:14px}.screens img{height:215px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">
-    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="10" fill="#006c52"/>
-      <path fill="#fff" d="M7 15q6-1 10 3v11q-4-3-10-3zm22 0q-6-1-10 3v11q4-3 10-3z"/>
-      <path fill="#c6ef8a" d="M18 15Q18 6 27 6Q26 14 18 15M16 15Q10 14 9 9Q16 9 16 15"/>
-    </svg>青禾记账
-  </div>
-  <a class="link" href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v1.1.0">版本说明 <span aria-hidden="true">↗</span></a>
+  <a class="brand" href="#top"><img src="assets/qinghe.svg" alt="">青禾记账</a>
+  <nav class="nav" aria-label="页面导航"><a href="#features">功能</a><a href="#download">下载</a><a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile">GitHub ↗</a></nav>
 </header>
-<main>
-  <section class="hero">
+<main id="top">
+  <section class="hero" aria-labelledby="title">
     <div>
-      <div class="eyebrow">ANDROID　/　1.1.0 正式版</div>
-      <h1>青禾记账</h1>
-      <p class="intro">随手记下每笔收支，按月回看钱花在哪儿。账本保存在手机上，离线也能记账。</p>
-      <div class="action">
-        <a class="download" href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.0/Qinghe-Ledger-Mobile-1.1.0.apk">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-          下载安卓版 APK
+      <p class="meta">ANDROID　·　1.1.0 正式版</p>
+      <h1 id="title">每一笔收支，<br><em>都记在自己手里。</em></h1>
+      <p class="intro">随手记下日常收支，按月回看钱花在哪儿。账本保存在手机本地，离线也能记账。</p>
+      <div class="actions" id="download">
+        <a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.0/Qinghe-Ledger-Mobile-1.1.0.apk" download>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载安卓版 APK
         </a>
-        <small>Android 10 及以上 · 1.30 MB</small>
+        <a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.0/Qinghe-Ledger-Mobile-1.1.0.apk.sha256">SHA-256 校验文件 ↓</a>
       </div>
-      <p class="access">无需登录 GitHub，即可直接下载 APK 和校验文件。</p>
+      <p class="muted">Android 10 及以上 · 1.30 MB · 无需登录 GitHub 下载</p>
     </div>
-    <svg class="art" viewBox="0 0 460 350" aria-hidden="true">
-      <defs>
-        <linearGradient id="cover" x2=".9" y2="1">
-          <stop stop-color="#108266"/><stop offset="1" stop-color="#065042"/>
-        </linearGradient>
-        <linearGradient id="leaf" x2=".7" y2=".8">
-          <stop stop-color="#badc78"/><stop offset="1" stop-color="#70b777"/>
-        </linearGradient>
-      </defs>
-      <circle cx="225" cy="172" r="162" fill="#e7f1dd"/>
-      <ellipse cx="235" cy="308" rx="184" ry="14" fill="#d2e4d1"/>
-      <circle cx="360" cy="72" r="45" fill="#f7d376"/>
-      <path fill="url(#leaf)" d="M321 270Q291 146 404 101Q408 206 321 270M322 279Q379 182 448 205Q415 276 322 279M142 277Q56 254 34 135Q129 162 142 277"/>
-      <path d="M323 282Q334 207 383 141M333 278Q366 242 420 219M138 281Q122 228 62 174" fill="none" stroke="#478458" stroke-width="3" stroke-linecap="round"/>
-      <g transform="rotate(-9 218 177)">
-        <rect x="120" y="54" width="210" height="248" rx="20" fill="#043e35"/>
-        <rect x="121" y="47" width="207" height="248" rx="18" fill="#fdf7da" stroke="#164c3a" stroke-width="3"/>
-        <path stroke="#c6c6a1" stroke-width="2" d="M136 288h176"/>
-        <rect x="111" y="34" width="210" height="248" rx="19" fill="url(#cover)"/>
-        <path d="M139 34v248" stroke="#024b3c" stroke-width="3"/>
-        <path d="M143 34v248" stroke="#8ad1af" stroke-opacity=".4" stroke-width="1.5"/>
-        <path fill="#f8ce68" d="M171 283h21v41l-10-8-11 8z"/>
-        <rect x="281" y="34" width="11" height="248" fill="#094e40"/>
-        <path fill="#fcf9e5" d="M167 137q26-4 45 10v53q-19-12-45-10zm97 0q-26-4-45 10v53q19-12 45-10z"/>
-        <path fill="#bbe787" d="M216 132Q219 97 256 96Q251 129 216 132M208 132Q182 131 177 107Q204 106 208 132"/>
-        <path d="M177 151l23 5m-23 8 23 5" stroke="#73ae88" stroke-width="4" stroke-linecap="round"/>
-      </g>
-      <g fill="#e5a73c" stroke="#b67721" stroke-width="2">
-        <rect x="291" y="286" width="88" height="19" rx="9"/>
-        <rect x="291" y="275" width="88" height="19" rx="9"/>
-        <rect x="291" y="264" width="88" height="19" rx="9"/>
-        <ellipse cx="335" cy="266" rx="44" ry="12" fill="#ffdc80"/>
-        <circle cx="381" cy="267" r="41" fill="#f6c657"/>
-        <circle cx="385" cy="265" r="36" fill="#ffdf89"/>
-        <path d="M373 249l12 16 12-16m-12 16v18m-11-17h22m-22 8h22" fill="none" stroke-width="4" stroke-linecap="round"/>
-      </g>
-      <path d="M65 71v28M51 85h28M407 164v18m-9-9h18" stroke="#14765b" stroke-width="4" stroke-linecap="round"/>
-    </svg>
+    <figure class="preview"><img src="assets/home.png" width="786" height="1640" alt="青禾记账手机版账单首页示例"><figcaption class="caption">账单首页 · 应用界面示例</figcaption></figure>
   </section>
-  <div class="guide">
-    <section>
-      <h2>从 1.0.3 升级</h2>
-      <p>先在「我的 → 本地备份」保存完整 ZIP，再打开 APK 覆盖安装。请勿卸载旧版或清除数据。若提示签名冲突，请停止安装。</p>
-    </section>
-    <section>
-      <h2>本版新增电脑配对</h2>
-      <p>在「我的 → 连接电脑」扫码或粘贴配对码，可向同一局域网内的兼容电脑服务只读共享账单。正式 Windows 客户端尚未发布。</p>
-    </section>
-  </div>
-  <section class="check">
-    <div class="row">
-      <h2>安装包 SHA-256</h2>
-      <a class="link" href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.0/Qinghe-Ledger-Mobile-1.1.0.apk.sha256">下载校验文件 ↓</a>
+  <section id="features">
+    <h2>日常记账和回看</h2>
+    <div class="features">
+      <article><h3>离线记录</h3><p>账本保存在手机本地，按日期补记收支，添加备注、标签和图片。</p></article>
+      <article><h3>分类与统计</h3><p>管理收支分类与标签，按日期筛选明细，查看趋势和分类统计。</p></article>
+      <article><h3>本地备份</h3><p>保存包含图片的完整 ZIP，或导出 CSV。换机时可预览并恢复备份。</p></article>
     </div>
+  </section>
+  <section aria-labelledby="screens-title">
+    <h2 id="screens-title">看看应用界面</h2>
+    <div class="screens">
+      <figure><img src="assets/entry.png" width="786" height="1640" loading="lazy" alt="青禾记账新增支出界面示例"><figcaption>快速记一笔</figcaption></figure>
+      <figure><img src="assets/stats.png" width="786" height="1640" loading="lazy" alt="青禾记账支出统计界面示例"><figcaption>查看收支统计</figcaption></figure>
+      <figure><img src="assets/trend.png" width="786" height="1640" loading="lazy" alt="青禾记账收支趋势界面示例"><figcaption>回看收支趋势</figcaption></figure>
+      <figure><img src="assets/me.png" width="786" height="1640" loading="lazy" alt="青禾记账个人与备份设置界面示例"><figcaption>管理账本和备份</figcaption></figure>
+    </div>
+    <p class="muted" style="margin-top:10px">截图展示应用测试界面，金额和账单为示例数据。</p>
+  </section>
+  <section class="guide" aria-label="更新和电脑连接">
+    <article><h2>从 1.0.3 安全更新</h2><p>更新前在「我的 → 本地备份」保存完整 ZIP，再打开 APK 覆盖安装。请勿卸载旧版或清除数据。若系统提示签名冲突，请停止安装。</p></article>
+    <article><h2>连接兼容电脑</h2><p>在「我的 → 连接电脑」扫码或粘贴配对码，可向同一局域网内的兼容电脑服务只读共享账单。电脑版下载与连接步骤见<a href="https://fengshaw1.github.io/Qinghe-Ledger-Desktop/">青禾记账电脑版页面 ↗</a>。</p></article>
+  </section>
+  <section class="check" aria-labelledby="checksum-title">
+    <div class="row"><h2 id="checksum-title">安装包 SHA-256</h2><a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v1.1.0">查看 Android 1.1.0 发布说明 ↗</a></div>
     <code>59cb4185ace7f95265d7968e3606a289b821590b20a18d1b4a17247d16afa721</code>
   </section>
 </main>
-<footer><span>包名　cn.qinghe.ledger</span><span>版本代码 5　·　1,300,467 字节</span></footer>
+<footer><span>青禾记账手机版 · Android 1.1.0</span><span>包名 cn.qinghe.ledger · <a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile">手机版 GitHub 仓库 ↗</a></span></footer>
 </body>
 </html>
