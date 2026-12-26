@@ -23,7 +23,7 @@ function renderMe(){
     <div class="menu"><span class="menuIcon">${ico('Moon',19)}</span><span class="grow">深色模式</span>${strip([['auto','系统'],['light','浅色'],['dark','深色']],pref.mode,'mode','mini')}</div>
     <div class="menu"><span class="menuIcon">${ico('Palette',19)}</span><span class="grow">主题色</span>
     <div class="swatches">${themes.map(([key,label,value])=>btn('color',key,`<i style="background:${value}">${pref.color===key?ico('Check',16):''}</i>`,pref.color===key?'selected':'',label)).join('')}</div></div></section>
-    <div class="footnote">账本保存在本机，请定期备份。<br>青禾记账 1.1.0</div>`
+    <div class="footnote">账本保存在本机，请定期备份。<br>青禾记账 1.1.1</div>`
 }
 async function setPref(){
   theme(await api('settings',pref));renderMe()
