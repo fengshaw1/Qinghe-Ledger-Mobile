@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
     private var camera = ""
     private var scanning = false
     private var incoming: String? = null
+    private var notificationPermissionPending = false
 
     private val scan = registerForActivityResult(StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) incoming = it.data?.getStringExtra("code")
@@ -39,6 +40,7 @@ class MainActivity : ComponentActivity() {
         if (it) action(if (scanning) "scan" else "camera") else model.cameraDenied = true
     }
     private val notificationPermission = registerForActivityResult(RequestPermission()) { granted ->
+        notificationPermissionPending = false
         model.updateNotificationPermission(granted)
         if (!granted) model.notify("无法显示常驻通知，建议在系统设置中允许通知")
     }
@@ -61,15 +63,25 @@ class MainActivity : ComponentActivity() {
             super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
     }) { it?.let(model::inspect) }
 
+    private fun requestNotificationPermissionIfNeeded() {
+        model.refreshNotificationPermission()
+        if (notificationPermissionPending || Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ) return
+        notificationPermissionPending = true
+        try {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } catch (error: Exception) {
+            notificationPermissionPending = false
+            throw error
+        }
+    }
+
     internal fun action(which: String) {
         try {
             when (which) {
                 "settings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-                "notifications" -> {
-                    model.refreshNotificationPermission()
-                    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
+                "notifications" -> requestNotificationPermissionIfNeeded()
                 "notificationSettings" -> {
                     val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
                     try {

@@ -6,7 +6,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Looper
+import androidx.compose.ui.test.*
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
@@ -32,6 +35,7 @@ import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowNotificationManager
 import org.robolectric.shadows.ShadowService
+import org.robolectric.util.ReflectionHelpers
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.security.KeyPair
@@ -671,7 +675,33 @@ class ThrowingForegroundShadow : ShadowService() {
     }
 }
 
-class BackgroundShareUiTest : ActivityFixture() {
+abstract class BackgroundShareSettingsFixture : ActivityFixture() {
+    protected fun openComputers() {
+        awaitText("我的")
+        tap("我的")
+        awaitText("连接电脑")
+        tap("连接电脑")
+        awaitText("切到后台后继续共享")
+    }
+
+    protected fun setBackgroundShare(enabled: Boolean) {
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }
+        if (ui.runOnIdle { model.backgroundShare } == enabled) return
+        ui.onNode(isToggleable()).performClick()
+        ui.waitForIdle()
+        assertTrue(ui.runOnIdle { model.backgroundShare == enabled })
+    }
+
+    protected fun assertNotificationPermissionRequested() {
+        val request = requireNotNull(shadowOf(ui.activity).lastRequestedPermission)
+        assertArrayEquals(
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            request.requestedPermissions
+        )
+    }
+}
+
+class BackgroundShareUiTest : BackgroundShareSettingsFixture() {
     @Test
     fun settingsShowsBackgroundSwitchPermissionHintAndUpdatedCopy() {
         val app = ApplicationProvider.getApplicationContext<QingheApp>()
@@ -680,14 +710,113 @@ class BackgroundShareUiTest : ActivityFixture() {
             shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
             model.refreshNotificationPermission()
         }
-        tap("我的")
-        awaitText("连接电脑")
-        tap("连接电脑")
-        awaitText("切到后台后继续共享")
+        openComputers()
         awaitText("开启后，切到其他应用或锁屏时，电脑仍可只读查看账单、备注和统计。共享期间会显示常驻通知，随时可以断开。关闭后仅在青禾记账处于前台时共享。\n\n电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。")
         awaitText("无法显示常驻通知，建议在系统设置中允许通知")
         awaitText("允许通知")
         awaitText("通知设置")
+    }
+}
+
+class BackgroundSharePermissionRequestUiTest : BackgroundShareSettingsFixture() {
+    @Test
+    fun turningBackgroundShareOnRequestsNotificationPermission() {
+        val app = ApplicationProvider.getApplicationContext<QingheApp>()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }
+        ui.runOnIdle { shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS) }
+        openComputers()
+        setBackgroundShare(false)
+        assertNull(shadowOf(ui.activity).lastRequestedPermission)
+
+        setBackgroundShare(true)
+
+        assertNotificationPermissionRequested()
+        assertTrue(ui.runOnIdle { model.backgroundShare })
+    }
+}
+
+class BackgroundSharePermissionGrantedUiTest : BackgroundShareSettingsFixture() {
+    @Test
+    fun turningBackgroundShareOnSkipsRequestWhenPermissionIsGranted() {
+        val app = ApplicationProvider.getApplicationContext<QingheApp>()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }
+        ui.runOnIdle { shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS) }
+        openComputers()
+        setBackgroundShare(false)
+
+        setBackgroundShare(true)
+
+        assertNull(shadowOf(ui.activity).lastRequestedPermission)
+        assertTrue(ui.runOnIdle { model.backgroundShare })
+    }
+}
+
+class BackgroundSharePermissionPreAndroid13UiTest : BackgroundShareSettingsFixture() {
+    @Test
+    fun turningBackgroundShareOnSkipsRequestBeforeAndroid13() {
+        val app = ApplicationProvider.getApplicationContext<QingheApp>()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }
+        ui.runOnIdle { shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS) }
+        openComputers()
+        setBackgroundShare(false)
+        val sdk = Build.VERSION.SDK_INT
+        try {
+            ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 32)
+            setBackgroundShare(true)
+            assertNull(shadowOf(ui.activity).lastRequestedPermission)
+            assertTrue(ui.runOnIdle { model.backgroundShare })
+            assertFalse(ui.runOnIdle { model.notificationDenied })
+        } finally {
+            ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", sdk)
+        }
+    }
+}
+
+class BackgroundSharePermissionDeniedUiTest : BackgroundShareSettingsFixture() {
+    @Test
+    fun deniedNotificationPermissionKeepsSwitchOnAndShowsSettingsHint() {
+        val app = ApplicationProvider.getApplicationContext<QingheApp>()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }
+        ui.runOnIdle { shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS) }
+        openComputers()
+        setBackgroundShare(false)
+        setBackgroundShare(true)
+        val request = requireNotNull(shadowOf(ui.activity).lastRequestedPermission)
+
+        ui.runOnIdle {
+            ui.activity.onRequestPermissionsResult(
+                request.requestCode,
+                request.requestedPermissions,
+                intArrayOf(PackageManager.PERMISSION_DENIED)
+            )
+        }
+        ui.waitForIdle()
+
+        assertTrue(ui.runOnIdle { model.backgroundShare })
+        assertTrue(ui.runOnIdle { model.notificationDenied })
+        assertFalse(ui.runOnIdle { ui.activity.isFinishing })
+        ui.onNode(isToggleable()).assertIsOn()
+        awaitText("无法显示常驻通知，建议在系统设置中允许通知")
+        awaitText("允许通知")
+        awaitText("通知设置")
+    }
+}
+
+class BackgroundShareManualPermissionUiTest : BackgroundShareSettingsFixture() {
+    @Test
+    fun manualAllowNotificationStillRequestsPermission() {
+        val app = ApplicationProvider.getApplicationContext<QingheApp>()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }
+        ui.runOnIdle {
+            shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+            model.refreshNotificationPermission()
+        }
+        openComputers()
+        awaitText("允许通知")
+
+        tap("允许通知")
+
+        assertNotificationPermissionRequested()
     }
 }
 
