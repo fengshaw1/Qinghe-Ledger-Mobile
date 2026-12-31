@@ -11,8 +11,8 @@ android {
         applicationId 'cn.qinghe.ledger'
         minSdk 29
         targetSdk 35
-        versionCode 20
-        versionName '2.0'
+        versionCode 21
+        versionName '2.0.1'
         manifestPlaceholders = [label: '青禾记账', linkScheme: 'qinghe']
     }
     buildTypes {
