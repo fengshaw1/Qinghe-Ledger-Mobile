@@ -2,7 +2,7 @@
 
 离线记录日常收支，按月查看结余、分类和趋势。账本和照片保存在手机上，无需注册。支持 Android 10 及以上。
 
-[下载 2.0.1 正式版 APK](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v2.0.1/Qinghe-Ledger-Mobile-2.0.1.apk) · [SHA-256 校验文件](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v2.0.1/Qinghe-Ledger-Mobile-2.0.1.apk.sha256) · [发布说明](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v2.0.1) · [手机版主页](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/) · [电脑版](https://fengshaw1.github.io/Qinghe-Ledger-Desktop/)
+[文档](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/)
 
 ## 功能
 
