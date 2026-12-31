@@ -2,9 +2,13 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-    <application android:label="${label}" android:icon="@mipmap/ic_launcher"
+    <application android:name="cn.qinghe.ledger.QingheApp"
+        android:label="${label}" android:icon="@mipmap/ic_launcher"
         android:allowBackup="false" android:fullBackupContent="false"
         android:enableOnBackInvokedCallback="true"
         android:dataExtractionRules="@xml/extraction"
@@ -24,6 +28,16 @@
                 <data android:scheme="${linkScheme}" android:host="pair"/>
             </intent-filter>
         </activity>
+        <!-- Side-loaded builds keep a live local-network read-only session alive in the background. -->
+        <service
+            android:name="cn.qinghe.ledger.DeskSessionService"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local network read-only ledger sharing" />
+        </service>
         <provider android:name="cn.qinghe.ledger.ExchangeProvider"
             android:authorities="${applicationId}.exchange" android:exported="false"
             android:grantUriPermissions="true"/>

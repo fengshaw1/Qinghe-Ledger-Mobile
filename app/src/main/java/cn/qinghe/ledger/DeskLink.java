@@ -30,7 +30,12 @@ final class DeskLink {
     private static final String BAD="电脑协议不匹配，请检查版本";
     private JSONObject data,offer;
     private String handle="",phase="idle",message="",check="",revision=id();
-    private volatile boolean foreground;
+    private boolean revokedReason;
+    private volatile boolean uiVisible;
+    private volatile boolean backgroundShareEnabled=true;
+    private volatile boolean servicePending;
+    private volatile boolean serviceRunning;
+    private volatile boolean destroyed;
     private volatile Wire wire;
     private ScheduledFuture<?> timer;
     private int retries;
@@ -41,20 +46,105 @@ final class DeskLink {
     private void queue(Runnable r){
         try{worker.execute(r);}catch(RejectedExecutionException ignored){}
     }
-    void resume(){
-        foreground=true;
+    void resume(){onUiForeground();}
+    void pause(){onUiBackground();}
+    void onUiForeground(){
+        if(destroyed)return;
+        uiVisible=true;
         queue(()->{
-            try{load();if(foreground&&wire==null&&offer==null)restart();}
+            try{load();if(canRun("session")&&wire==null&&offer==null&&!offlineRetryWaiting())restart();}
             catch(Exception e){status("error","无法读取电脑档案");}
         });
     }
-    void pause(){
-        foreground=false;
+    void onUiBackground(){
+        uiVisible=false;
+        Wire w=wire;
+        if(w!=null&&!canRun(w.mode))w.abort();
+        queue(()->{
+            boolean uiMode=wire!=null&&!wire.mode.equals("session");
+            boolean transientPhase=phase.equals("review")||phase.equals("checking")||phase.equals("approving")||phase.equals("recovering");
+            offer=null;handle="";check="";
+            if(wire!=null&&!canRun(wire.mode))stop();
+            if(!sessionAllowed()){
+                stop();
+                if(data!=null&&data.has("pending"))status("pending",UNKNOWN);
+                else if(!phase.equals("blocked")&&!phase.equals("error"))status("idle","");
+                return;
+            }
+            if(uiMode||transientPhase||(data!=null&&data.has("pending"))){
+                stop();
+                if(data!=null&&data.has("pending"))status("pending",UNKNOWN);
+                else if(!phase.equals("blocked")&&!phase.equals("error"))status("idle","");
+                return;
+            }
+        });
+    }
+    void setBackgroundShareEnabled(boolean enabled){
+        backgroundShareEnabled=enabled;
+        if(!enabled&&!uiVisible){
+            Wire w=wire;
+            if(w!=null&&!canRun(w.mode))w.abort();
+            queue(()->{if(!sessionAllowed()){stop();if(!phase.equals("blocked")&&!phase.equals("error"))status("idle","");}});
+        }
+    }
+    void onServiceStarting(){
+        if(!destroyed)servicePending=true;
+    }
+    void onServiceStarted(){
+        servicePending=false;serviceRunning=true;
+        queue(()->{
+            if(!sessionAllowed()||wire!=null||offlineRetryWaiting())return;
+            try{
+                load();
+                if(data.has("pending")){status("pending",UNKNOWN);return;}
+                restart();
+            }catch(Exception e){status("error","无法读取电脑档案");}
+        });
+    }
+    void cancelServiceStart(){
+        servicePending=false;serviceRunning=false;
+        Wire w=wire;
+        if(w!=null&&!canRun(w.mode))w.abort();
+        queue(()->{
+            if(!sessionAllowed()){
+                stop();
+                if(data!=null&&data.has("pending"))status("pending",UNKNOWN);
+                else if(!phase.equals("blocked")&&!phase.equals("error")&&!phase.equals("pending"))status("idle","");
+            }
+        });
+    }
+    void onServiceStopped(String reason){
+        servicePending=false;serviceRunning=false;
+        if(reason.equals("background_disabled")&&uiVisible)return;
+        if(reason.equals("revoked"))return;
         Wire w=wire;
         if(w!=null)w.abort();
-        queue(()->{stop();offer=null;handle="";check="";status("idle","");});
+        queue(()->{
+            if(reason.equals("session_ended")){stop();return;}
+            stop();offer=null;handle="";check="";
+            if(reason.equals("disconnect")||reason.equals("forget")){status("idle","");return;}
+            if(!phase.equals("pending")&&!phase.equals("blocked")&&!phase.equals("error"))status("idle","");
+        });
     }
-    void destroy(){pause();clock.shutdownNow();}
+    void disconnectActive(){queue(this::disconnectActiveNow);}
+    void disconnectActiveNow(){
+        try{
+            load();stop();offer=null;handle="";check="";lastRead=0;retries=0;
+            commit(copy().put("active",""));
+            status("idle","");
+        }catch(Exception e){status("error",e instanceof IllegalArgumentException?e.getMessage():"无法断开连接");}
+    }
+    void destroy(){
+        destroyed=true;uiVisible=false;servicePending=false;serviceRunning=false;
+        Wire w=wire;if(w!=null)w.abort();
+        clock.shutdownNow();
+        queue(()->{stop();offer=null;handle="";check="";});
+    }
+    boolean isUiVisible(){return uiVisible;}
+    boolean isServiceRunning(){return serviceRunning;}
+    private boolean sessionAllowed(){return !destroyed&&(uiVisible||(backgroundShareEnabled&&(serviceRunning||servicePending)));}
+    private boolean canRun(String mode){return !destroyed&&(mode.equals("session")?sessionAllowed():uiVisible);}
+    private boolean offlineRetryWaiting(){return wire==null&&phase.equals("offline")&&timer!=null&&!timer.isDone();}
     private void load()throws Exception{
         if(data==null)data=new JSONObject(ports.read());
     }
@@ -80,11 +170,17 @@ final class DeskLink {
             "check",check,"lastRead",lastRead);
         if(offer!=null)result.put("preview",card(offer).put("handle",handle).put("expiresAt",offer.getLong("expiresAt")));
         if(data.has("pending"))result.put("pending",card(data.getJSONObject("pending")));
+        if(revokedReason)result.put("reason","revoked");
         return result;
+    }
+    boolean hasActiveHost(String id)throws Exception{
+        load();
+        return id.equals(data.optString("active",""));
     }
     private void status(String phase,String message){
         this.phase=phase;this.message=message;
-        try{if(foreground)ports.event(state());}catch(Exception ignored){}
+        revokedReason=phase.equals("error")&&message.contains("撤销");
+        try{ports.event(state());}catch(Exception ignored){}
     }
     private void stop(){
         if(timer!=null)timer.cancel(false);
@@ -93,7 +189,7 @@ final class DeskLink {
         check="";
     }
     private void restart()throws Exception{
-        if(!foreground)return;
+        if(!sessionAllowed())return;
         if(data.has("pending")){status("pending",UNKNOWN);return;}
         JSONObject active=find(data.optString("active",""));
         if(active==null||active.optBoolean("revoked")){status("idle","");return;}
@@ -102,7 +198,7 @@ final class DeskLink {
     }
     JSONObject review(String raw,boolean paste)throws Exception{
         load();
-        require(foreground&&offer==null&&!data.has("pending"),"请先处理当前配对申请");
+        require(uiVisible&&offer==null&&!data.has("pending"),"请先处理当前配对申请");
         JSONObject parsed=DeskProtocol.offer(raw,paste,System.currentTimeMillis());
         stop();
         offer=parsed;handle=id();
@@ -113,7 +209,7 @@ final class DeskLink {
         load();
         if(op.equals("desk.state"))return state();
         if(op.equals("desk.review"))return review(p.getString("code"),true);
-        require(foreground,"请返回应用");
+        if(!op.equals("desk.disconnect")&&!op.equals("desk.forget"))require(uiVisible,"请返回应用");
         String key=p.optString("id","");
         switch(op){
         case "desk.confirm":{
@@ -155,10 +251,13 @@ final class DeskLink {
                 for(int i=0;i<hosts.length();i++)if(hosts.getJSONObject(i).getString("id").equals(key))hosts.getJSONObject(i).remove("blocked");
             }
             if(connect||active)next.put("active",connect?key:"");
+            if(connect||active)stop();
             commit(next);
-            if(connect||active){stop();lastRead=0;retries=0;restart();}
+            if(connect||active){lastRead=0;retries=0;}
             if(forget&&h.has("alias"))ports.drop(h.getString("alias"));
-            if(forget&&wire==null&&data.optString("active","").isEmpty())status("idle","");
+            if(connect)restart();
+            else if(active)status("idle","");
+            else if(forget&&wire==null&&data.optString("active","").isEmpty())status("idle","");
             else status(phase,message);
             break;
         }
@@ -168,22 +267,22 @@ final class DeskLink {
     }
     private void begin(String mode,JSONObject h){
         stop();
-        if(!foreground)return;
+        if(!canRun(mode))return;
         Wire w=new Wire(mode,h);wire=w;
         status(mode.equals("session")?"connecting":mode.equals("query")?"recovering":"checking","");
         try{
             String origin=h.getString("direct");
             SocketFactory route=ports.route(address(origin));
             OkHttpClient client=client(route,h.getString("hostPin"));
-            if(!foreground||w.closed)return;
+            if(!canRun(mode)||w.closed)return;
             w.client=client;
             w.socket=client.newWebSocket(new Request.Builder().url(origin+PATH).build(),w);
-            if(w.closed||!foreground){w.abort();return;}
+            if(w.closed||!canRun(mode)){w.abort();return;}
             timer=clock.schedule(()->queue(()->failed(w,"连接超时，请检查电脑是否在线",false)),25,TimeUnit.SECONDS);
         }catch(Exception e){failed(w,e instanceof IllegalArgumentException?ROUTE:OFFLINE,false);}
     }
     private void failed(Wire w,String reason,boolean permanent){
-        if(wire!=w||!foreground)return;
+        if(wire!=w||!canRun(w.mode))return;
         stop();offer=null;handle="";
         if(data.has("pending")){status("pending",permanent?reason:UNKNOWN);return;}
         if(!w.mode.equals("session")){status("error",reason);return;}
@@ -196,7 +295,7 @@ final class DeskLink {
         int delay=RETRY[Math.min(retries++,RETRY.length-1)];
         status("offline",reason+"，"+delay+" 秒后重试");
         timer=clock.schedule(()->queue(()->{
-            if(wire==null&&foreground&&phase.equals("offline")){
+            if(wire==null&&canRun("session")&&phase.equals("offline")){
                 try{restart();}catch(Exception e){status("error","请手动重连");}
             }
         }),delay,TimeUnit.SECONDS);
@@ -252,7 +351,7 @@ final class DeskLink {
             if(socket!=null)socket.cancel();
             if(client!=null){client.connectionPool().evictAll();client.dispatcher().executorService().shutdown();}
         }
-        boolean live(){return foreground&&!closed&&wire==this;}
+        boolean live(){return canRun(mode)&&!closed&&wire==this;}
         void send(JSONObject frame)throws Exception{
             if(!live()||!socket.send(frame.toString()))throw new java.io.IOException();
         }

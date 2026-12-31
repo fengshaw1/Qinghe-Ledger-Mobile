@@ -12,7 +12,6 @@ import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
-import java.util.concurrent.Executors
 
 internal enum class Tab(val title: String, val icon: Int) {
     BOOK("账单", R.drawable.ic_bookopen), CALENDAR("日历", R.drawable.ic_calendardays),
@@ -22,20 +21,13 @@ internal data class Detail(val name: String, val filter: Filter)
 internal data class Notice(val text: String, val undo: String? = null)
 
 internal class BookModel(app: Application) : AndroidViewModel(app) {
-    private val worker = Executors.newSingleThreadExecutor()
-    private val io = worker.asCoroutineDispatcher()
-    private val db = BookDb(app)
-    private val ledger = Ledger(db)
-    val files = Transfers(app, ledger)
+    private val runtime = (app as QingheApp).runtime
+    private val worker = runtime.worker
+    private val io = runtime.io
+    private val ledger = runtime.ledger
+    val files = runtime.files
     private val prefs = app.getSharedPreferences("view", Context.MODE_PRIVATE)
-    private val desk = DeskLink(object : AndroidDesk(app) {
-        override fun event(state: JSONObject) {
-            viewModelScope.launch {
-                if (!online && state.optString("phase") == "online") notify("已连接电脑，正在只读共享")
-                link = state
-            }
-        }
-    }, ledger, worker)
+    private val desk = runtime.desk
 
     var tab by mutableStateOf(Tab.BOOK)
         private set
@@ -69,6 +61,14 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
     var manager by mutableStateOf<String?>(null)
     var link by mutableStateOf(JSONObject())
     val online get() = link.optString("phase") == "online"
+    var backgroundShare by mutableStateOf(runtime.backgroundShareEnabled)
+        private set
+    var backgroundSharing by mutableStateOf(false)
+        private set
+    var serviceIssue by mutableStateOf<String?>(null)
+        private set
+    var notificationDenied by mutableStateOf(false)
+        private set
     var computers by mutableStateOf(false)
     var preview by mutableStateOf<JSONObject?>(null)
     var message by mutableStateOf<String?>(null)
@@ -79,8 +79,27 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
     private var read: Job? = null
     private var refreshed = false
 
-    init { reload(true) }
+    init {
+        viewModelScope.launch {
+            var initial = true
+            runtime.snapshot.collect { snapshot ->
+                val wasOnline = online
+                val nextOnline = snapshot.link.optString("phase") == "online"
+                link = snapshot.link
+                backgroundShare = snapshot.backgroundShare
+                backgroundSharing = snapshot.serviceRunning
+                serviceIssue = snapshot.serviceIssue
+                notificationDenied = snapshot.notificationDenied
+                if (!initial && !wasOnline && nextOnline) notify("已连接电脑，正在只读共享")
+                initial = false
+            }
+        }
+        reload(true)
+    }
 
+    fun setBackgroundShareEnabled(enabled: Boolean) = runtime.setBackgroundShareEnabled(enabled)
+    fun refreshNotificationPermission() = runtime.refreshNotificationPermission()
+    fun updateNotificationPermission(granted: Boolean) = runtime.updateNotificationPermission(granted)
     fun notify(text: String, undo: String? = null) { notices.trySend(Notice(text, undo)) }
     fun theme(key: String, value: String) {
         if (key == "mode") mode = value else color = value
@@ -272,7 +291,7 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
 
     private var dayWatch: Job? = null
     fun resume() {
-        desk.resume()
+        runtime.onUiForeground()
         dayWatch?.cancel()
         dayWatch = viewModelScope.launch {
             while (isActive) {
@@ -289,13 +308,13 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
             reload()
         }
     }
-    fun pause() { dayWatch?.cancel(); rememberDraft(); desk.pause() }
+    fun pause() { dayWatch?.cancel(); rememberDraft(); runtime.onUiBackground() }
     fun review(code: String, paste: Boolean = false) {
         computers = true
-        runTask({ desk.review(code, paste) }) { link = it }
+        runTask({ runtime.review(code, paste) }) { link = it }
     }
     fun command(op: String, id: String = "", done: () -> Unit = {}) {
-        runTask({ desk.command("desk.$op", Ledger.obj("id", id)) }) { link = it; done() }
+        runTask({ runtime.runCommand("desk.$op", id) }) { link = it; done() }
     }
     fun leaveDesk() {
         if (link.optString("phase") == "saving") return
@@ -303,9 +322,5 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
             command("cancel", link.optJSONObject("preview")?.optString("handle").orEmpty()) { computers = false }
         else computers = false
     }
-    override fun onCleared() {
-        desk.destroy()
-        worker.execute { db.close() }
-        io.close()
-    }
+
 }
