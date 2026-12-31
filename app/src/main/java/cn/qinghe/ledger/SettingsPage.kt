@@ -32,7 +32,7 @@ import kotlinx.coroutines.delay
 
 private fun timestamp(t:Long) = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
 private const val privateFile = "文件未加密，含个人收支信息，请妥善保管。"
-private const val access = "仅在应用处于前台时共享。电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。\n\n切到后台时暂停共享，回到前台会自动重连。断开连接可以停止自动重连。"
+private const val access = "开启后，切到其他应用或锁屏时，电脑仍可只读查看账单、备注和统计。共享期间会显示常驻通知，随时可以断开。关闭后仅在青禾记账处于前台时共享。\n\n电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。"
 
 @Composable private fun Menu(icon:Int,title:String,hint:String,click:()->Unit) {
     Row(Modifier.fillMaxWidth().clip(soft).clickable(onClick=click).padding(12.dp,13.dp),
@@ -171,6 +171,33 @@ private const val access = "仅在应用处于前台时共享。电脑可以读�
         }
         Column(Modifier.verticalScroll(scroll).padding(bottom=22.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             if(state.optString("message").isNotBlank()) Text(state.optString("message"),color=danger)
+            Panel {
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Title("切到后台后继续共享",size=17)
+                        Hint(when {
+                            !m.backgroundShare -> "仅前台共享"
+                            m.backgroundSharing -> "后台共享中"
+                            else -> "前台共享"
+                        })
+                    }
+                    Switch(checked=m.backgroundShare,onCheckedChange={ enabled ->
+                        m.setBackgroundShareEnabled(enabled)
+                        if(enabled) action("notifications")
+                    })
+                }
+                Hint(access)
+                if(m.notificationDenied) {
+                    Text("无法显示常驻通知，建议在系统设置中允许通知",color=danger,fontSize=13.sp)
+                    Chips {
+                        Link("允许通知") { action("notifications") }
+                        Link("通知设置") { action("notificationSettings") }
+                    }
+                }
+                m.serviceIssue?.let { issue ->
+                    Text("无法在后台保持连接，已降级为仅前台共享：$issue",color=danger,fontSize=13.sp)
+                }
+            }
             if(pending!=null) {
                 Panel {
                     Title(when(phase) {
@@ -188,7 +215,7 @@ private const val access = "仅在应用处于前台时共享。电脑可以读�
                         Title(state.optString("check"),size=26)
                     }
                 }
-                Panel { Title("只读共享");Hint(access) }
+                Panel { Title("只读共享");Hint("电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。") }
                 val id=review?.optString("handle").orEmpty()
                 if(phase=="review") {
                     val expires=pending.optLong("expiresAt")
@@ -236,7 +263,7 @@ private const val access = "仅在应用处于前台时共享。电脑可以读�
                     Primary("扫描电脑二维码") {action("scan")}
                     Link("粘贴配对码") {dialog="paste"}
                 }
-                Panel { Title("只读共享");Hint(access) }
+                Panel { Title("只读共享");Hint("电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。") }
             }
         }
     }
@@ -250,7 +277,7 @@ private const val access = "仅在应用处于前台时共享。电脑可以读�
                     visualTransformation=PasswordVisualTransformation(),singleLine=true)
             }
         }
-        "connect" -> Confirm("连接这台电脑？","将停止当前连接，并允许所选电脑在应用处于前台时只读访问账本。","允许连接",::close) {confirm("connect")}
+        "connect" -> Confirm("连接这台电脑？","将停止当前连接，并允许所选电脑只读访问账本。开启后台共享时，切到后台或锁屏仍可查看，并会显示常驻通知。","允许连接",::close) {confirm("connect")}
         "forget" -> Confirm("忘记这台电脑？","将断开连接并删除手机上的配对信息。请同时在电脑端撤销本手机。","忘记电脑",::close,true) {confirm("forget")}
         "abandon" -> Confirm("放弃核实？","本机将删除此次临时密钥。若电脑已批准，请在电脑端撤销该授权。","放弃申请",::close,true) {close();m.command("abandon")}
     }

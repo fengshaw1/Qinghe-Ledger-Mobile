@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.*
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
@@ -37,6 +38,10 @@ class MainActivity : ComponentActivity() {
     private val permission = registerForActivityResult(RequestPermission()) {
         if (it) action(if (scanning) "scan" else "camera") else model.cameraDenied = true
     }
+    private val notificationPermission = registerForActivityResult(RequestPermission()) { granted ->
+        model.updateNotificationPermission(granted)
+        if (!granted) model.notify("无法显示常驻通知，建议在系统设置中允许通知")
+    }
     private val photo = registerForActivityResult(object : OpenMultipleDocuments() {
         override fun createIntent(context: Context, input: Array<String>): Intent =
             super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
@@ -60,6 +65,17 @@ class MainActivity : ComponentActivity() {
         try {
             when (which) {
                 "settings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                "notifications" -> {
+                    model.refreshNotificationPermission()
+                    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                "notificationSettings" -> {
+                    val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    try {
+                        startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                    } catch (_: Exception) { startActivity(details) }
+                }
                 "photo" -> photo.launch(arrayOf("image/*"))
                 "camera", "scan" -> {
                     scanning = which == "scan"
@@ -108,6 +124,10 @@ class MainActivity : ComponentActivity() {
         }
     }
     private fun receive(i: Intent) {
+        if (i.getBooleanExtra(DeskRuntime.EXTRA_OPEN_COMPUTERS, false)) {
+            model.computers = true
+            i.removeExtra(DeskRuntime.EXTRA_OPEN_COMPUTERS)
+        }
         if (i.action == Intent.ACTION_VIEW) {
             val raw = i.dataString.orEmpty()
             incoming = if (raw.length > 2048) "" else raw.replaceFirst("qinghe-v2preview://", "qinghe://")
