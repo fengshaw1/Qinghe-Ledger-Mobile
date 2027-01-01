@@ -50,6 +50,7 @@ import java.io.File
             else Spacer(Modifier.size(42.dp))
         }
         val amount = d.amount.ifEmpty { "0" }
+        val result = if (hasAmountOperator(d.amount)) evaluateAmountCents(d.amount) else null
         val dateLabel = when (d.day) {
             m.today -> "今天"
             m.today.minusDays(1) -> "昨天"
@@ -67,7 +68,11 @@ import java.io.File
                     Title(amount, size=when { amount.length>10 -> 23; compact -> 24; amount.length>8 -> 30; else -> 39 })
                     Spacer(Modifier.padding(start=4.dp).size(2.dp,if(compact) 23.dp else 31.dp).background(accent))
                 }
-                if (compact && amount.length <= 8) Link(dateLabel) { dialog="date" }
+                result?.let {
+                    AmountText("= "+decimal(it), Modifier.padding(start=4.dp), size=if(compact) 13.sp else 15.sp,
+                        color=if (it>0L) accent else danger)
+                }
+                if (compact && amount.length <= 8 && result == null) Link(dateLabel) { dialog="date" }
             }
             if (!compact) Spacer(Modifier.height(8.dp))
         }
@@ -161,16 +166,24 @@ import java.io.File
         val h = if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 600) 44.dp else (maxWidth/6).coerceIn(46.dp,54.dp)
         @Composable fun Key(s: String, modifier: Modifier) {
             val save = s=="保存"
-            Box(modifier.clip(soft).background(if(save) accent else paper).clickable { hit(s) },Alignment.Center) {
+            val op = s=="+" || s=="−"
+            Box(modifier.clip(soft).background(if(save) accent else if(op) tint else paper).clickable { hit(s) },Alignment.Center) {
                 if (s=="⌫") Glyph(I.ic_delete,"退格")
-                else Text(s,color=if(save) MaterialTheme.colorScheme.onPrimary else ink,fontWeight=FontWeight.Bold,
-                    fontSize=when(s) { "清空" -> 15.sp; "保存" -> 17.sp; else -> 22.sp })
+                else Text(s,color=if(save) MaterialTheme.colorScheme.onPrimary else if(op) accent else ink,fontWeight=FontWeight.Bold,
+                    fontSize=when(s) { "清空" -> 15.sp; "保存" -> 17.sp; "+", "−" -> 25.sp; else -> 22.sp })
             }
         }
+        val fullHeight = h * 4 + 7.dp * 3
         Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            listOf(listOf("1","4","7","."),listOf("2","5","8","0"),listOf("3","6","9","00"),listOf("⌫","清空","保存")).forEach { keys ->
+            listOf(
+                listOf("1","4","7","."),
+                listOf("2","5","8","0"),
+                listOf("3","6","9","00"),
+                listOf("⌫","+","−","清空"),
+                listOf("保存")
+            ).forEach { keys ->
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    keys.forEach { Key(it,Modifier.fillMaxWidth().height(if(it=="保存") h*2+7.dp else h)) }
+                    keys.forEach { Key(it,Modifier.fillMaxWidth().height(if(it=="保存") fullHeight else h)) }
                 }
             }
         }

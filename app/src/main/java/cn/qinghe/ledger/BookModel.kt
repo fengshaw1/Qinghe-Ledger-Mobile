@@ -54,6 +54,7 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
     var hidden by mutableStateOf(false)
     var mode by mutableStateOf(prefs.getString("mode", "auto") ?: "auto")
     var color by mutableStateOf(prefs.getString("color", "jade") ?: "jade")
+    var scene by mutableStateOf(prefs.getString("scene", "landscape") ?: "landscape")
     var draft by mutableStateOf<Draft?>(null)
         private set
     private var original: Draft? = null
@@ -102,7 +103,11 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
     fun updateNotificationPermission(granted: Boolean) = runtime.updateNotificationPermission(granted)
     fun notify(text: String, undo: String? = null) { notices.trySend(Notice(text, undo)) }
     fun theme(key: String, value: String) {
-        if (key == "mode") mode = value else color = value
+        when (key) {
+            "mode" -> mode = value
+            "color" -> color = value
+            "scene" -> scene = value
+        }
         prefs.edit().putString(key, value).apply()
     }
     private fun reason(e: Exception) = when (e) {
@@ -235,8 +240,10 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
     fun discard() { original = null; draft = null; rememberDraft() }
     fun save() {
         val d = draft ?: return
-        val value = d.amount.removeSuffix(".")
-        if (value.toBigDecimalOrNull()?.signum() != 1) return notify("请先输入金额")
+        val cents = evaluateAmountCents(d.amount)
+        if (cents == null) return notify("请先输入金额")
+        if (cents <= 0L) return notify("金额需要大于零")
+        val value = decimal(cents)
         change("save", d.copy(amount = value).json()) {
             day = d.day
             if (d.id.isEmpty()) {

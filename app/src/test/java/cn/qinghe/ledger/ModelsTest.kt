@@ -20,6 +20,26 @@ class ModelsTest {
         assertEquals("", calendarAmount(0L, true, true))
         assertEquals("9,999,999,999.99", money(999999999999L))
     }
+    @Test fun amountExpressions() {
+        fun keys(vararg keys: String) = keys.fold("", ::keypad)
+        assertEquals("12.5+3.2−1", keys("1","2",".","5","+","3",".","2","−","1"))
+        assertEquals("12−3", keys("1","2","+","−","3"))
+        assertEquals("12+3", keys("1","2","+","+","3"))
+        assertEquals("12+", keys("1","2",".","+"))
+        assertEquals("12+0.", keys("1","2","+","."))
+        assertEquals("", keypad("", "+"))
+        assertEquals("3", keys("-","3"))
+        assertEquals(1470L, evaluateAmountCents("12.5+3.2−1"))
+        assertEquals(950L, evaluateAmountCents("10+2-2.5"))
+        assertEquals(1200L, evaluateAmountCents("12."))
+        assertEquals(-500L, evaluateAmountCents("5−10"))
+        assertEquals(0L, evaluateAmountCents("0"))
+        assertNull(evaluateAmountCents("12+"))
+        assertNull(evaluateAmountCents("+5"))
+        assertNull(evaluateAmountCents("12++3"))
+        assertNull(evaluateAmountCents(""))
+        assertNull(evaluateAmountCents("1+99999999999"))
+    }
     @Test fun filtersAndPeriods() {
         val a = Label("1", "同名", "⭐", IN, false)
         assertNotEquals(a.filterText(""), a.copy(kind = OUT).filterText(""))

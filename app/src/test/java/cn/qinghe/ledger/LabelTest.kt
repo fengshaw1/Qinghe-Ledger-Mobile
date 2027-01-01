@@ -25,7 +25,10 @@ class LabelTest : ActivityFixture() {
         icon("返回")
         ui.onNodeWithText("深色").performScrollTo().performClick()
         ui.onNodeWithContentDescription("紫藤").performScrollTo().performClick()
-        ui.runOnIdle { check(m.mode == "dark" && m.color == "violet") }
+        ui.onNodeWithText("卡片背景").performScrollTo().performClick()
+        shot("scene-picker")
+        ui.onNodeWithContentDescription("卡片背景：星河").performScrollTo().performClick()
+        ui.runOnIdle { check(m.mode == "dark" && m.color == "violet" && m.scene == "starry") }
         shot("theme")
     }
 }
