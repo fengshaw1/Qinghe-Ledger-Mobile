@@ -96,7 +96,6 @@ import kotlin.math.*
     val range=m.period
     val baseDay=range.start.minusDays(range.start.dayOfWeek.value-1L)
     val weeks=((range.end.toEpochDay()-baseDay.toEpochDay())/7+1).toInt()
-    val peak=remember(s) { s.days.values.maxOfOrNull { it.expense } ?: 0L }
     val activeDays=remember(s) { s.days.values.count { it.expense>0 } }
     var chosen by rememberSaveable(range) {
         mutableStateOf((s.days.entries.filter { it.value.expense>0 }.maxByOrNull { it.key }?.key
@@ -118,17 +117,19 @@ import kotlin.math.*
             }
             HeatLegend(colors)
         }
-        if(weeks<=6) CalendarHeatGrid(range,baseDay,weeks,selected,s.days,peak,colors,m.hidden) { chosen=it.toEpochDay() }
+        if(weeks<=6) CalendarHeatGrid(range,baseDay,weeks,selected,s.days,colors,m.hidden) { chosen=it.toEpochDay() }
         else key(range) {
-            ContributionHeatGrid(range,baseDay,weeks,selected,s.days,peak,colors,m.hidden) { chosen=it.toEpochDay() }
+            ContributionHeatGrid(range,baseDay,weeks,selected,s.days,colors,m.hidden) { chosen=it.toEpochDay() }
         }
         HeatSelection(m,selected,row)
     }
 }
-private fun heatLevel(amount:Long,peak:Long):Int {
-    if(amount<=0L || peak<=0L) return 0
-    val ratio=(amount.toDouble()/peak).coerceIn(0.0,1.0)
-    return (1+(2.999*sqrt(ratio)).toInt()).coerceIn(1,4)
+internal fun heatLevel(amount:Long):Int = when {
+    amount<=0L -> 0
+    amount<3_000L -> 1
+    amount<10_000L -> 2
+    amount<30_000L -> 3
+    else -> 4
 }
 @Composable private fun HeatLegend(colors:List<Color>) {
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
@@ -139,7 +140,7 @@ private fun heatLevel(amount:Long,peak:Long):Int {
 }
 @Composable private fun CalendarHeatGrid(
     range:Period,baseDay:LocalDate,weeks:Int,selected:LocalDate,days:Map<LocalDate,Totals>,
-    peak:Long,colors:List<Color>,hidden:Boolean,pick:(LocalDate)->Unit
+    colors:List<Color>,hidden:Boolean,pick:(LocalDate)->Unit
 ) {
     val shape=RoundedCornerShape(11.dp)
     Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
@@ -158,7 +159,7 @@ private fun heatLevel(amount:Long,peak:Long):Int {
                         if(d<range.start || d>range.end) Spacer(Modifier.weight(1f).aspectRatio(1f))
                         else {
                             val amount=days[d]?.expense ?: 0L
-                            HeatCell(Modifier.weight(1f).aspectRatio(1f),d,amount,hidden,heatLevel(amount,peak),
+                            HeatCell(Modifier.weight(1f).aspectRatio(1f),d,amount,hidden,heatLevel(amount),
                                 d==selected,colors,shape,true,pick)
                         }
                     }
@@ -169,7 +170,7 @@ private fun heatLevel(amount:Long,peak:Long):Int {
 }
 @Composable private fun ContributionHeatGrid(
     range:Period,baseDay:LocalDate,weeks:Int,selected:LocalDate,days:Map<LocalDate,Totals>,
-    peak:Long,colors:List<Color>,hidden:Boolean,pick:(LocalDate)->Unit
+    colors:List<Color>,hidden:Boolean,pick:(LocalDate)->Unit
 ) {
     val selectedWeek=((selected.toEpochDay()-baseDay.toEpochDay())/7).toInt()
     val grid=rememberLazyListState(max(0,selectedWeek-8))
@@ -201,7 +202,7 @@ private fun heatLevel(amount:Long,peak:Long):Int {
                             if(d<range.start || d>range.end) Spacer(Modifier.size(cell))
                             else {
                                 val amount=days[d]?.expense ?: 0L
-                                HeatCell(Modifier.size(cell),d,amount,hidden,heatLevel(amount,peak),
+                                HeatCell(Modifier.size(cell),d,amount,hidden,heatLevel(amount),
                                     d==selected,colors,shape,false,pick)
                             }
                         }
