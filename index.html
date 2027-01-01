@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="青禾记账 Android 版，离线记录日常收支。下载 Android 2.0.2 正式版，体验重做后的统计支出热力图和 2.0 原生界面。">
+<meta name="description" content="青禾记账 Android 版，离线记录日常收支。下载 Android 2.0.3 正式版，体验自定义卡片背景、记账金额加减计算与 2.0 原生界面。">
 <meta name="theme-color" content="#f7faf6">
-<title>青禾记账手机版 · Android 2.0.2 正式版下载</title>
+<title>青禾记账手机版 · Android 2.0.3 正式版下载</title>
 <link rel="icon" href="assets/qinghe.png" type="image/png" sizes="256x256">
 <style>
 *{box-sizing:border-box}
@@ -63,30 +63,30 @@ footer{flex-wrap:wrap;gap:8px 20px;padding:20px 0 30px;border-top:1px solid #dce
       <h1 id="title">每一笔收支，<br><em>都记在自己手里。</em></h1>
       <p class="intro">随手记下日常收支，按月回看钱花在哪儿。账本保存在手机本地，离线也能记账。</p>
       <div class="actions" id="download">
-        <a href="./Qinghe-Ledger-Mobile-2.0.2.apk" download>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 2.0.2 正式版
+        <a href="./Qinghe-Ledger-Mobile-2.0.3.apk" download>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 2.0.3 正式版
         </a>
-        <a href="./Qinghe-Ledger-Mobile-2.0.2.apk.sha256">校验文件 ↓</a>
+        <a href="./Qinghe-Ledger-Mobile-2.0.3.apk.sha256">校验文件 ↓</a>
       </div>
       <p class="muted">APK · 约 19.3 MB · 无需登录 GitHub</p>
       <p class="next"><a href="#native">查看 2.0 界面截图 ↓</a></p>
     </div>
-    <figure class="preview"><img src="assets/native-saved.png" width="720" height="1440" alt="青禾记账 2.0 首页，一笔交通支出和本月结余"><figcaption class="caption">2.0 正式版 · 示例账单</figcaption></figure>
+    <figure class="preview"><img src="assets/native-saved.png" width="360" height="740" alt="青禾记账 2.0.3 首页，一笔交通支出和本月结余"><figcaption class="caption">2.0 正式版 · 示例账单</figcaption></figure>
   </section>
   <section id="features">
     <h2>日常记账和回看</h2>
     <div class="features">
-      <article><h3>离线记录</h3><p>账本保存在手机本地，按日期补记收支，添加备注、标签和图片。</p></article>
-      <article><h3>分类与统计</h3><p>管理收支分类与标签，按日期筛选明细，查看趋势和分类统计。</p></article>
+      <article><h3>离线记录</h3><p>账本保存在手机本地，按日期补记收支，添加备注、标签和图片；金额键盘支持多段加减连续计算。</p></article>
+      <article><h3>分类与统计</h3><p>管理收支分类与标签，按日期筛选明细，查看趋势和分类统计；支持切换多种卡片背景。</p></article>
       <article><h3>本地备份</h3><p>保存包含图片的完整 ZIP，或导出 CSV。换机时可预览并恢复备份。</p></article>
     </div>
   </section>
   <section id="native" aria-labelledby="screens-title">
     <div class="row"><h2 id="screens-title">2.0 原生界面</h2><a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases">查看源码与发布说明 ↗</a></div>
     <p class="native-intro">2.0 采用 Kotlin 和 Jetpack Compose 重写界面，沿用原有 SQLite 账本、备份格式和电脑端只读协议。录入时滚动分类，金额仍在眼前。点日历补记漏掉的收支，或从热力图直接查看当天明细。</p>
-    <p class="muted">2.0.2 重做统计页支出热力图，并改为按单日支出金额固定分档，低金额不再因当月峰值而显示为深绿色。2.0 原生版同时支持切到后台或锁屏后通过常驻通知保持电脑连接，可在通知或设置中一键断开。可从 1.1.1 起的正式版直接覆盖安装，升级前请先保留完整 ZIP 备份。</p>
+    <p class="muted">2.0.3 新增「我的 → 外观 → 卡片背景」自定义场景，记账金额支持 ＋ / − 连续计算，并统一了卡片层次、底部导航、月份胶囊和金额排版。统计支出热力图按单日支出金额固定分档。2.0 原生版同时支持切到后台或锁屏后通过常驻通知保持电脑连接，可在通知或设置中一键断开。可从 1.1.1 起的正式版直接覆盖安装，升级前请先保留完整 ZIP 备份。</p>
     <div class="screens">
-      <figure><a href="assets/native-saved.png"><img src="assets/native-saved.png" width="720" height="1440" loading="lazy" alt="青禾记账 2.0 账单与月结余，点按查看大图"></a><figcaption>账单与月结余</figcaption></figure>
+      <figure><a href="assets/native-saved.png"><img src="assets/native-saved.png" width="360" height="740" loading="lazy" alt="青禾记账 2.0 账单与月结余，点按查看大图"></a><figcaption>账单与月结余</figcaption></figure>
       <figure><a href="assets/native-entry.png"><img src="assets/native-entry.png" width="360" height="740" loading="lazy" alt="青禾记账 2.0 快速记一笔，点按查看大图"></a><figcaption>快速记一笔</figcaption></figure>
       <figure><a href="assets/native-calendar.png"><img src="assets/native-calendar.png" width="360" height="740" loading="lazy" alt="青禾记账 2.0 按日查看和补记，点按查看大图"></a><figcaption>按日查看和补记</figcaption></figure>
       <figure><a href="assets/native-stats.png"><img src="assets/native-stats.png" width="360" height="740" loading="lazy" alt="青禾记账 2.0 查看支出热力图，点按查看大图"></a><figcaption>查看支出热力图</figcaption></figure>
@@ -95,15 +95,15 @@ footer{flex-wrap:wrap;gap:8px 20px;padding:20px 0 30px;border-top:1px solid #dce
   </section>
   <section class="guide" aria-label="更新和电脑连接">
     <article>
-      <h2>安全升级到 2.0.2</h2>
-      <p>先在「我的 → 完整备份 ZIP」保存账本。2.0.2 沿用 1.1.1 起的包名和正式签名，可从 1.1.1 起的正式版直接覆盖安装。若提示签名不匹配，请停止安装，保留原应用和账本。</p>
+      <h2>安全升级到 2.0.3</h2>
+      <p>先在「我的 → 完整备份 ZIP」保存账本。2.0.3 沿用 1.1.1 起的包名和正式签名，可从 1.1.1 起的正式版直接覆盖安装。若提示签名不匹配，请停止安装，保留原应用和账本。</p>
       <p>官方版在 1.1.1 更换了签名，无法直接覆盖安装 1.1.0 或更早版本。迁移时，请先将完整 ZIP 存到卸载后仍保留的位置，在「导入与恢复」核对预览。<strong>卸载会清除本地账本。</strong>确认备份可恢复后，再卸载旧版、安装新版并导入。若不确定，请勿卸载。</p>
     </article>
-    <article><h2>连接兼容电脑</h2><p>在「我的 → 连接电脑」扫码或粘贴配对码，可向同一局域网内的兼容电脑服务只读共享账单。2.0.2 支持在切到后台或锁屏后通过常驻通知保持连接，可随时从通知或设置中一键断开。电脑版下载与连接步骤见<a href="https://fengshaw1.github.io/Qinghe-Ledger-Desktop/">青禾记账电脑版页面 ↗</a>。</p></article>
+    <article><h2>连接兼容电脑</h2><p>在「我的 → 连接电脑」扫码或粘贴配对码，可向同一局域网内的兼容电脑服务只读共享账单。2.0.3 支持在切到后台或锁屏后通过常驻通知保持连接，可随时从通知或设置中一键断开。电脑版下载与连接步骤见<a href="https://fengshaw1.github.io/Qinghe-Ledger-Desktop/">青禾记账电脑版页面 ↗</a>。</p></article>
   </section>
   <section class="check" aria-labelledby="checksum-title">
-    <div class="row"><h2 id="checksum-title">2.0.2 正式版 SHA-256</h2><a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v2.0.2">查看 Android 2.0.2 发布说明 ↗</a></div>
-    <code>368a92203680c29c5da0fd85ed21a98e8c194704c1d121411b8a1070cfeab446</code>
+    <div class="row"><h2 id="checksum-title">2.0.3 正式版 SHA-256</h2><a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v2.0.3">查看 Android 2.0.3 发布说明 ↗</a></div>
+    <code>41b29c467c9dae51fa5e548208ffe5d24d0f270c8b8deedbd1e5b0790ef55e67</code>
   </section>
 </main>
 <footer><span>青禾记账手机版 · Android</span><span>正式版包名 cn.qinghe.ledger · <a href="https://github.com/fengshaw1/Qinghe-Ledger-Mobile">手机版 GitHub 仓库 ↗</a></span></footer>
