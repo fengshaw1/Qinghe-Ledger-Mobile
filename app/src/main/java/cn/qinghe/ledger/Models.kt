@@ -31,11 +31,65 @@ internal fun calendarAmount(cents: Long, income: Boolean, hidden: Boolean): Stri
         value.setScale(places, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString() + unit
 }
 
+private const val MAX_AMOUNT_EXPRESSION = 40
+private fun isAmountOperator(c: Char) = c == '+' || c == '−' || c == '-'
+private fun isAmountOperator(s: String) = s == "+" || s == "−" || s == "-"
+internal fun hasAmountOperator(s: String) = s.any(::isAmountOperator)
+
 internal fun keypad(old: String, key: String): String {
     if (key == "清空") return ""
     if (key == "⌫") return old.dropLast(1)
-    val next = if (key == "." && old.isEmpty()) "0." else (old + key).replace(Regex("^0+(?=\\d)"), "")
-    return if (next.matches(Regex("[0-9]{1,10}(\\.[0-9]{0,2})?"))) next else old
+    if (isAmountOperator(key)) {
+        val op = if (key == "+") "+" else "−"
+        if (old.isEmpty()) return old
+        val last = old.last()
+        return when {
+            isAmountOperator(last) -> old.dropLast(1) + op
+            last == '.' -> {
+                val trimmed = old.dropLast(1)
+                if (trimmed.isEmpty() || isAmountOperator(trimmed.last()) || trimmed.length >= MAX_AMOUNT_EXPRESSION) old
+                else trimmed + op
+            }
+            old.length >= MAX_AMOUNT_EXPRESSION -> old
+            else -> old + op
+        }
+    }
+    val start = old.indexOfLast(::isAmountOperator) + 1
+    val prefix = old.substring(0, start)
+    val operand = old.substring(start)
+    val next = when {
+        key == "." -> if (operand.contains('.')) return old
+            else if (operand.isEmpty()) "0." else operand + "."
+        else -> (operand + key).replace(Regex("^0+(?=\\d)"), "")
+    }
+    if (prefix.length + next.length > MAX_AMOUNT_EXPRESSION ||
+        !next.matches(Regex("[0-9]{1,10}(\\.[0-9]{0,2})?"))) return old
+    return prefix + next
+}
+
+internal fun evaluateAmountCents(expression: String): Long? {
+    if (expression.isEmpty()) return null
+    var total = BigDecimal.ZERO
+    var sign = 1
+    var start = 0
+    var i = 0
+    fun operand(raw: String): BigDecimal? {
+        val value = raw.removeSuffix(".")
+        if (!value.matches(Regex("[0-9]{1,10}(\\.[0-9]{1,2})?"))) return null
+        return BigDecimal(value)
+    }
+    while (i <= expression.length) {
+        if (i == expression.length || isAmountOperator(expression[i])) {
+            val number = operand(expression.substring(start, i)) ?: return null
+            total = total.add(if (sign > 0) number else number.negate())
+            if (i == expression.length) break
+            sign = if (expression[i] == '+') 1 else -1
+            start = i + 1
+            if (start == expression.length) return null
+        }
+        i++
+    }
+    return runCatching { total.movePointRight(2).longValueExact() }.getOrNull()
 }
 
 internal data class Period(val start: LocalDate, val end: LocalDate = start) {

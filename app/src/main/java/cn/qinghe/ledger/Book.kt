@@ -19,10 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import cn.qinghe.ledger.R.drawable as I
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,92 +34,30 @@ import androidx.compose.ui.text.input.ImeAction
     val main = money(totals.expense, hidden)
     Box(Modifier.fillMaxWidth().clip(rounded).background(bg)) {
         Canvas(Modifier.matchParentSize()) {
-            val w = size.width
-            scale(w/360, size.height/160, Offset.Zero) {
-                fun ridge(color: Color, vararg points: Float) {
-                    val path = Path().apply {
-                        moveTo(points[0], points[1])
-                        for (i in 2 until points.size step 2) {
-                            val x = points[i]
-                            val y = points[i+1]
-                            val span = (x - points[i-2]) / 3f
-                            cubicTo(points[i-2]+span,points[i-1],x-span,y,x,y)
-                        }
-                        lineTo(365f,165f); lineTo(points[0],165f); close()
-                    }
-                    drawPath(path,color)
-                }
-                drawCircle(Color(0xffffc46b), 19f, Offset(280f,40f))
-                drawLine(Color.White.copy(.8f), Offset(304f,25f), Offset(338f,25f), 2f)
-                drawLine(Color.White.copy(.8f), Offset(231f,38f), Offset(265f,38f), 2f)
-                ridge(c.copy(.12f), 120f,94f, 200f,64f, 236f,50f, 286f,75f, 338f,37f, 364f,40f)
-                ridge(c.copy(.14f), 130f,94f, 204f,74f, 254f,64f, 282f,76f, 358f,55f)
-                ridge(c.copy(.14f), 140f,97f, 191f,74f, 257f,83f, 356f,63f)
-                drawRect(bg.copy(.62f), Offset(0f,92f), androidx.compose.ui.geometry.Size(360f,68f))
-                repeat(7) { i ->
-                    val x = 233f + i*29%64
-                    drawLine(Color.White.copy(.6f), Offset(x, 96f+i*5),Offset(x+32,96f+i*5), 1.5f)
-                }
-                fun grove(x: Float, y: Float, opacity: Float) {
-                    val shade = c.copy(opacity)
-                    drawPath(Path().apply {
-                        moveTo(x-74,166f)
-                        cubicTo(x-28, y+29, x-21, y+6, x, y)
-                        lineTo(365f, y-(365-x)*.3f)
-                        lineTo(365f,166f)
-                        close()
-                    }, shade)
-                    repeat(11) { i ->
-                        val pos = x+(360-x)*i/10
-                        val h = (12+i*1.6f)*(1+i*7%5*.14f)
-                        val bottom = y-(pos-x)*.3f + 2
-                        drawPath(Path().apply {
-                            moveTo(pos,bottom-h)
-                            for (n in 1..3) {
-                                val level = bottom-h*(3-n)*.26f
-                                lineTo(pos-h*.08f*n,level)
-                                lineTo(pos-h*.033f*n,level-h*.05f)
-                            }
-                            for (n in 3 downTo 1) {
-                                val level = bottom-h*(3-n)*.26f
-                                lineTo(pos+h*.08f*n,level)
-                                lineTo(pos+h*.033f*(n-1),level-h*.26f)
-                            }
-                            close()
-                        }, shade)
-                    }
-                }
-                grove(312f,97f,.31f)
-                grove(276f,140f,.48f)
-                grove(316f,150f,.70f)
-                drawPath(Path().apply { moveTo(260f,109f);lineTo(271f,91f);lineTo(271f,109f);close() }, Color.White)
-                drawPath(Path().apply { moveTo(274f,109f);lineTo(274f,96f);lineTo(281f,109f);close() }, Color(0xffffba5b))
-                drawLine(c, Offset(257f,112f),Offset(282f,112f),3f)
-            }
+            drawCardScene(m.scene, c, bg)
             drawRect(Brush.horizontalGradient(0f to bg, .44f to bg, .81f to Color.Transparent))
         }
         Column(Modifier.padding(horizontal = 19.dp, vertical = 15.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${title}支出（元）", color = muted, fontSize = 14.sp)
-                Box(Modifier.size(34.dp).clip(soft).clickable { m.hidden = !hidden },Alignment.Center) {
+                Box(Modifier.size(34.dp).clip(soft).clickable { m.hidden = !hidden }, Alignment.Center) {
                     Glyph(if (hidden) I.ic_eyeoff else I.ic_eye, "显示或隐藏金额", 17, muted)
                 }
             }
-            Title(main, size = when {main.length > 15 -> 19; main.length > 10 -> 25; else -> 35})
+            AmountText(main, size = when {main.length > 15 -> 19.sp; main.length > 10 -> 25.sp; else -> 35.sp})
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 listOf("收入" to totals.income,"结余" to totals[ "balance" ]).forEach { (name, v) ->
                     val s = money(v,hidden)
                     Column(Modifier.widthIn(min = 80.dp).weight(1f, false)) {
                         Hint(name)
-                        Text(s, fontSize = if (s.length > 11) 13.sp else 17.sp, fontWeight = FontWeight.Bold)
+                        AmountText(s, size = if (s.length > 11) 13.sp else 17.sp)
                     }
                 }
             }
         }
     }
 }
-
 @Composable internal fun Book(m: BookModel, scroll: LazyListState) {
     val cal = m.tab == Tab.CALENDAR
     val detail = m.detail
@@ -136,11 +71,12 @@ import androidx.compose.ui.text.input.ImeAction
                 Title(detail.name + "明细", Modifier.weight(1f), 19)
             } else {
                 Title(m.tab.title, size = 25)
-                Row(Modifier.weight(1f).clip(soft).clickable { dialog = "month" }.padding(9.dp,12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (filtered) "筛选结果" else m.day.monthText(), fontSize = 14.sp, color = muted, fontWeight = FontWeight.Bold)
-                    Glyph(I.ic_chevrondown, size = 16, color = muted)
-                }
+                SelectorPill(
+                    if (filtered) "筛选结果" else m.day.monthText(),
+                    Modifier.padding(start = 8.dp),
+                    emphasized = filtered
+                ) { dialog = "month" }
+                Spacer(Modifier.weight(1f))
                 if (cal) Link("今天") { m.date(m.today) }
                 else {
                     Action(I.ic_search, "搜索备注") { dialog = "search" }
@@ -222,7 +158,7 @@ import androidx.compose.ui.text.input.ImeAction
         }
         val text = listOfNotNull(t.income.takeIf { it>0 }?.let { "收 "+money(it,m.hidden) },
             t.expense.takeIf { it>0 }?.let { "支 "+money(it,m.hidden) }).joinToString("  ")
-        Text(text, Modifier.weight(1f), textAlign = TextAlign.End, fontSize = 12.sp, color = muted)
+        AmountText(text, Modifier.weight(1f), size = 12.sp, weight = FontWeight.Medium, color = muted, textAlign = TextAlign.End)
     }
 }
 @Composable internal fun Badge(emoji: String, selected: Boolean = false, size: Int = 42) {
@@ -247,7 +183,7 @@ import androidx.compose.ui.text.input.ImeAction
                 if (b.note.isNotEmpty()) Text(b.note,fontSize = 13.sp,color = muted,maxLines = 1,overflow = TextOverflow.Ellipsis)
             }
             b.photos.firstOrNull()?.let { Photo(m,it,true,Modifier.size(34.dp).clip(soft)) }
-            Text(value, color = if (b.kind == IN) accent else ink, fontSize = if (value.length>11) 13.sp else 16.sp, fontWeight = FontWeight.Bold)
+            AmountText(value, color = if (b.kind == IN) accent else ink, size = if (value.length>11) 13.sp else 16.sp)
         }
         if (!last) HorizontalDivider(Modifier.padding(start = 64.dp,end = 14.dp),color = base)
     }
@@ -279,7 +215,8 @@ import androidx.compose.ui.text.input.ImeAction
                             Text((n+1).toString(),color = if (date == m.today) accent else ink,fontWeight = FontWeight.Bold,fontSize = 14.sp)
                             listOf(t.expense,t.income).forEachIndexed { i,v ->
                                 val display = calendarAmount(v, i == 1, m.hidden)
-                                Text(display,fontSize = if (display.length >= 6) 9.sp else 10.sp,lineHeight = 12.sp,maxLines = 1,color = if (i==0) muted else accent)
+                                AmountText(display, size = if (display.length >= 6) 9.sp else 10.sp, lineHeight = 12.sp,
+                                    weight = FontWeight.Medium, color = if (i==0) muted else accent)
                             }
                         }
                     }
@@ -288,8 +225,8 @@ import androidx.compose.ui.text.input.ImeAction
         }
         HorizontalDivider(color = base)
         Line {
-            Hint("月支出 "+money(p.total.expense,m.hidden),Modifier.weight(1f))
-            Hint("月收入 "+money(p.total.income,m.hidden),Modifier.weight(1f))
+            AmountText("月支出 "+money(p.total.expense,m.hidden), Modifier.weight(1f), size = 13.sp, weight = FontWeight.Medium, color = muted)
+            AmountText("月收入 "+money(p.total.income,m.hidden), Modifier.weight(1f), size = 13.sp, weight = FontWeight.Medium, color = muted)
         }
     }
 }

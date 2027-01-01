@@ -41,12 +41,11 @@ import kotlin.math.*
     Column(Modifier.fillMaxSize().padding(horizontal=15.dp)) {
         Line(Modifier.heightIn(min=65.dp)) {
             Title("统计",size=25)
-            Row(Modifier.padding(start=10.dp).clip(soft).background(paper).clickable { filter=true }.padding(12.dp),
-                horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically) {
-                Glyph(I.ic_slidershorizontal,"自定义筛选",17,accent)
-                Text(range.name,fontSize=14.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f,false))
-                Glyph(I.ic_chevrondown,size=16,color=muted)
-            }
+            SelectorPill(
+                range.name,
+                icon = I.ic_slidershorizontal,
+                iconLabel = "自定义筛选"
+            ) { filter = true }
         }
         val s=m.stats
         if(s==null) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -259,7 +258,7 @@ private fun weekMonthLabel(first:LocalDate,range:Period,week:Int):String {
             Title(selected.toString(),size=14)
             Hint(if(row.expenses==0) "当天无支出" else "${row.expenses} 笔支出 · 查看明细")
         }
-        Title("¥"+money(row.expense,m.hidden),size=16)
+        AmountText("¥"+money(row.expense,m.hidden), size = 16.sp)
         if(enabled) Glyph(I.ic_chevronright,size=16,color=accent)
     }
 }
@@ -301,7 +300,7 @@ private fun sliceColor(i:Int)=chartColors.getOrNull(i) ?: Color.hsl((i*137%360).
                     Spacer(Modifier.size(11.dp).background(sliceColor(i),soft))
                     Text(m.meta.categories[item.key]?.title.orEmpty(),Modifier.weight(1f),fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                     Hint(String.format(Locale.US,"%.1f%%",item.value[kind]*100.0/sum))
-                    Title(money(item.value[kind],m.hidden),size=14)
+                    AmountText(money(item.value[kind],m.hidden), size = 14.sp)
                     Glyph(I.ic_chevronright,size=15,color=muted)
                 }
             }
@@ -330,7 +329,7 @@ private fun sliceColor(i:Int)=chartColors.getOrNull(i) ?: Color.hsl((i*137%360).
         else {
             Line {
                 Hint(points[picked].period.name,Modifier.weight(1f))
-                Title(money(values[picked],m.hidden),size=15)
+                AmountText(money(values[picked],m.hidden), size = 15.sp)
             }
             Canvas(Modifier.fillMaxWidth().height(132.dp).pointerInput(values) {
                 detectTapGestures { p -> picked=(p.x*values.size/size.width).toInt().coerceIn(values.indices) }
@@ -360,8 +359,8 @@ private fun sliceColor(i:Int)=chartColors.getOrNull(i) ?: Color.hsl((i*137%360).
                 val label="#"+m.meta.tags[id]?.name.orEmpty()
                 Line(Modifier.clip(soft).clickable { m.drill(label,Filter(tag=id).range(m.period)) }.padding(vertical=10.dp)) {
                     Title(label,Modifier.weight(1f),14)
-                    Text(money(t.expense,m.hidden),Modifier.weight(1f),fontSize=13.sp)
-                    Text(money(t.income,m.hidden),Modifier.weight(1f),fontSize=13.sp,color=accent)
+                    AmountText(money(t.expense,m.hidden), Modifier.weight(1f), size = 13.sp)
+                    AmountText(money(t.income,m.hidden), Modifier.weight(1f), size = 13.sp, color = accent)
                 }
             }
             Hint("一笔账单有多个标签时，会分别计入对应标签。")

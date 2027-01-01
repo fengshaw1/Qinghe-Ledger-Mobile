@@ -144,6 +144,22 @@ class NarrowTest : ActivityFixture() {
 }
 
 class DraftTest : ActivityFixture() {
+    @Test fun expressionEntry() {
+        val m = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }
+        waitForModel { m.ready }
+        ui.runOnIdle {
+            m.discard()
+            m.start()
+            listOf("1","0","+","2","−","2",".","5").forEach(m::key)
+            check(m.draft?.amount == "10+2−2.5")
+        }
+        awaitText("10+2−2.5")
+        awaitText("= 9.50")
+        shot("expression")
+        ui.runOnIdle { m.key("保存") }
+        waitForModel { m.page?.rows?.singleOrNull()?.amount == "9.50" }
+    }
+
     @Test fun immediateEntryAndDraftReplay() {
         awaitText("账本还没有记录")
         val m = ui.runOnIdle { ViewModelProvider(ui.activity)[BookModel::class.java] }

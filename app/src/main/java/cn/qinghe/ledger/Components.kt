@@ -10,11 +10,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -39,6 +41,7 @@ internal val colors = linkedMapOf(
 )
 internal val soft = RoundedCornerShape(14.dp)
 internal val rounded = RoundedCornerShape(22.dp)
+internal val hairline @Composable get() = ink.copy(alpha = .08f)
 
 @Composable internal fun QingheTheme(m: BookModel, content: @Composable (Boolean) -> Unit) {
     val dark = m.mode == "dark" || m.mode == "auto" && isSystemInDarkTheme()
@@ -66,6 +69,52 @@ internal val rounded = RoundedCornerShape(22.dp)
     Text(s, modifier, fontSize = size.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun Hint(s: String, modifier: Modifier = Modifier) = Text(s, modifier, fontSize = 13.sp, lineHeight = 20.sp, color = muted)
+@Composable internal fun SectionLabel(s: String, modifier: Modifier = Modifier) {
+    Text(s, modifier, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = muted)
+}
+@Composable internal fun AmountText(
+    text: String,
+    modifier: Modifier = Modifier,
+    size: TextUnit = 14.sp,
+    weight: FontWeight = FontWeight.Bold,
+    color: Color = ink,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified
+) {
+    Text(text, modifier, color = color, fontSize = size, fontWeight = weight, textAlign = textAlign,
+        lineHeight = lineHeight, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"))
+}
+@Composable internal fun SelectorPill(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: Int? = null,
+    iconLabel: String? = null,
+    emphasized: Boolean = false,
+    click: () -> Unit
+) {
+    Row(
+        modifier.clip(soft).background(paper).border(1.dp, hairline, soft)
+            .clickable(onClick = click).padding(horizontal = 10.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) Glyph(icon, iconLabel, 17, accent)
+        Text(text, fontSize = 14.sp, color = if (emphasized) accent else ink, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Glyph(I.ic_chevrondown, size = 16, color = muted)
+    }
+}
+@Composable internal fun MenuCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier.fillMaxWidth().shadow(1.dp, rounded, clip = false).clip(rounded)
+            .background(paper).border(1.dp, hairline, rounded),
+        content = content
+    )
+}
 @Composable internal fun Link(s: String, color: Color = accent, click: () -> Unit) {
     Text(s, Modifier.clip(soft).clickable(onClick = click).padding(9.dp, 11.dp),
         fontSize = 14.sp, color = color, fontWeight = FontWeight.SemiBold)
@@ -84,7 +133,11 @@ internal val rounded = RoundedCornerShape(22.dp)
     }
 }
 @Composable internal fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().background(paper, rounded).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    Column(
+        modifier.fillMaxWidth().shadow(1.dp, rounded, clip = false).clip(rounded)
+            .background(paper).border(1.dp, hairline, rounded).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp), content = content
+    )
 }
 @Composable internal fun Line(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically, content = content)
@@ -211,18 +264,23 @@ internal val rounded = RoundedCornerShape(22.dp)
 }
 
 @Composable private fun Navigation(m: BookModel, tap: (Tab) -> Unit) {
-    Line(Modifier.background(paper).padding(vertical = 6.dp)) {
-        Tab.entries.forEach { t ->
-            if (t == Tab.STATS) Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp)).background(accent)
-                .clickable { m.start() }, Alignment.Center) { Glyph(I.ic_plus, "记一笔", 30, MaterialTheme.colorScheme.onPrimary) }
-            val active = m.tab == t || t == Tab.ME && m.online
-            val c = if (active) accent else muted
-            Column(Modifier.weight(1f).clip(soft).clickable { tap(t) }.padding(vertical = 5.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Glyph(t.icon, color = c, size = 23)
-                Text(if (t == Tab.ME && m.online) "共享中" else t.title, fontSize = 12.sp, color = c,
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
-                Spacer(Modifier.size(14.dp, 2.dp).background(if (active) c else Color.Transparent))
+    Column(Modifier.fillMaxWidth().background(paper)) {
+        HorizontalDivider(color = hairline)
+        Line(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
+            Tab.entries.forEach { t ->
+                if (t == Tab.STATS) Box(Modifier.size(54.dp).shadow(2.dp, RoundedCornerShape(18.dp), clip = false)
+                    .clip(RoundedCornerShape(18.dp)).background(accent)
+                    .clickable { m.start() }, Alignment.Center) { Glyph(I.ic_plus, "记一笔", 30, MaterialTheme.colorScheme.onPrimary) }
+                val active = m.tab == t || t == Tab.ME && m.online
+                val c = if (active) accent else muted
+                Column(Modifier.weight(1f).clip(soft).clickable { tap(t) }.padding(vertical = 5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Glyph(t.icon, color = c, size = 23)
+                    Text(if (t == Tab.ME && m.online) "共享中" else t.title, fontSize = 12.sp, color = c,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                    Spacer(Modifier.size(16.dp, 3.dp).clip(RoundedCornerShape(2.dp))
+                        .background(if (active) c else Color.Transparent))
+                }
             }
         }
     }
