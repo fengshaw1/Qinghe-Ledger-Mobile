@@ -97,66 +97,169 @@ import kotlin.math.*
     val baseDay=range.start.minusDays(range.start.dayOfWeek.value-1L)
     val weeks=((range.end.toEpochDay()-baseDay.toEpochDay())/7+1).toInt()
     val peak=remember(s) { s.days.values.maxOfOrNull { it.expense } ?: 0L }
+    val activeDays=remember(s) { s.days.values.count { it.expense>0 } }
     var chosen by rememberSaveable(range) {
-        mutableStateOf((s.days.entries.lastOrNull { it.value.expense>0 }?.key ?: m.today.coerceIn(range.start,range.end)).toEpochDay())
+        mutableStateOf((s.days.entries.filter { it.value.expense>0 }.maxByOrNull { it.key }?.key
+            ?: m.today.coerceIn(range.start,range.end)).toEpochDay())
     }
     val selected=LocalDate.ofEpochDay(chosen)
     val row=s.days[selected] ?: Totals()
-    val colors=listOf(base,lerp(base,accent,.23f),lerp(base,accent,.48f),lerp(base,accent,.75f),accent)
-    val short=weeks<=7
-    val grid=rememberLazyListState(max(0,((chosen-baseDay.toEpochDay())/7).toInt()-8))
+    val baseColor=base
+    val accentColor=accent
+    val note=if(activeDays==0) "暂无支出记录" else "$activeDays 天有支出"
+    val colors=remember(baseColor,accentColor) {
+        listOf(baseColor,lerp(baseColor,accentColor,.22f),lerp(baseColor,accentColor,.45f),lerp(baseColor,accentColor,.7f),accentColor)
+    }
     Panel {
         Line {
-            Title("支出热力图")
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                Hint("少")
-                colors.forEach { Spacer(Modifier.size(11.dp).background(it,RoundedCornerShape(3.dp))) }
-                Hint("多")
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                Title("支出热力图")
+                Hint(if(weeks>6) "$note · 左右滑动" else note)
+            }
+            HeatLegend(colors)
+        }
+        if(weeks<=6) CalendarHeatGrid(range,baseDay,weeks,selected,s.days,peak,colors,m.hidden) { chosen=it.toEpochDay() }
+        else key(range) {
+            ContributionHeatGrid(range,baseDay,weeks,selected,s.days,peak,colors,m.hidden) { chosen=it.toEpochDay() }
+        }
+        HeatSelection(m,selected,row)
+    }
+}
+private fun heatLevel(amount:Long,peak:Long):Int {
+    if(amount<=0L || peak<=0L) return 0
+    val ratio=(amount.toDouble()/peak).coerceIn(0.0,1.0)
+    return (1+(2.999*sqrt(ratio)).toInt()).coerceIn(1,4)
+}
+@Composable private fun HeatLegend(colors:List<Color>) {
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+        Hint("少")
+        colors.forEach { Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(it)) }
+        Hint("多")
+    }
+}
+@Composable private fun CalendarHeatGrid(
+    range:Period,baseDay:LocalDate,weeks:Int,selected:LocalDate,days:Map<LocalDate,Totals>,
+    peak:Long,colors:List<Color>,hidden:Boolean,pick:(LocalDate)->Unit
+) {
+    val shape=RoundedCornerShape(11.dp)
+    Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
+        Column(Modifier.widthIn(max=420.dp).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                "一二三四五六日".forEach {
+                    Text(it.toString(),Modifier.weight(1f),textAlign=TextAlign.Center,fontSize=11.sp,
+                        fontWeight=FontWeight.Medium,color=muted)
+                }
+            }
+            repeat(weeks) { w ->
+                val first=baseDay.plusWeeks(w.toLong())
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    repeat(7) { i ->
+                        val d=first.plusDays(i.toLong())
+                        if(d<range.start || d>range.end) Spacer(Modifier.weight(1f).aspectRatio(1f))
+                        else {
+                            val amount=days[d]?.expense ?: 0L
+                            HeatCell(Modifier.weight(1f).aspectRatio(1f),d,amount,hidden,heatLevel(amount,peak),
+                                d==selected,colors,shape,true,pick)
+                        }
+                    }
+                }
             }
         }
-        if(!short) Hint("左右滑动查看各周，点选日期查看支出")
-        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            Column {
-                if(!short) Spacer(Modifier.height(20.dp))
-                "一二三四五六日".forEach { Box(Modifier.size(18.dp,24.dp),Alignment.Center) { Hint(it.toString()) } }
+    }
+}
+@Composable private fun ContributionHeatGrid(
+    range:Period,baseDay:LocalDate,weeks:Int,selected:LocalDate,days:Map<LocalDate,Totals>,
+    peak:Long,colors:List<Color>,hidden:Boolean,pick:(LocalDate)->Unit
+) {
+    val selectedWeek=((selected.toEpochDay()-baseDay.toEpochDay())/7).toInt()
+    val grid=rememberLazyListState(max(0,selectedWeek-8))
+    val cell=20.dp
+    val gap=3.dp
+    val shape=RoundedCornerShape(6.dp)
+    val weekdays=listOf("一","","三","","五","","日")
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.width(cell)) {
+            Spacer(Modifier.height(18.dp))
+            Column(verticalArrangement=Arrangement.spacedBy(gap)) {
+                repeat(7) { i ->
+                    Box(Modifier.size(cell),Alignment.Center) {
+                        if(weekdays[i].isNotEmpty()) Text(weekdays[i],fontSize=10.sp,color=muted)
+                    }
+                }
             }
-            LazyRow(state=grid,modifier=Modifier.weight(1f)) {
-                items(weeks) { w ->
-                    val first=baseDay.plusWeeks(w.toLong())
-                    Column {
-                        if(!short) Text(if(w==0 || first.dayOfMonth<=7) "${first.monthValue}月" else "",
-                            Modifier.height(20.dp),fontSize=10.sp,color=muted)
+        }
+        LazyRow(state=grid,modifier=Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(gap),
+            contentPadding=PaddingValues(end=4.dp)) {
+            items(weeks) { w ->
+                val first=baseDay.plusWeeks(w.toLong())
+                Column(Modifier.width(cell)) {
+                    Text(weekMonthLabel(first,range,w),Modifier.height(18.dp),fontSize=9.sp,lineHeight=18.sp,
+                        color=muted,maxLines=1,softWrap=false,overflow=TextOverflow.Visible)
+                    Column(verticalArrangement=Arrangement.spacedBy(gap)) {
                         repeat(7) { i ->
                             val d=first.plusDays(i.toLong())
-                            val cell=Modifier.size(if(short) 32.dp else 24.dp,24.dp).padding(2.dp)
-                            if (d<range.start || d>range.end) Spacer(cell)
+                            if(d<range.start || d>range.end) Spacer(Modifier.size(cell))
                             else {
-                                val amount=s.days[d]?.expense ?: 0L
-                                val level=if(amount==0L) 0 else min(4,1+(4*sqrt(amount.toDouble()/peak)).toInt())
-                                val shape=RoundedCornerShape(5.dp)
-                                Box(cell.clip(shape).background(colors[level])
-                                    .then(if(d==selected) Modifier.border(1.5.dp,ink,shape) else Modifier)
-                                    .semantics { contentDescription="$d 支出 "+money(amount,m.hidden) }
-                                    .clickable { chosen=d.toEpochDay() },Alignment.Center) {
-                                    if(short) Text(d.dayOfMonth.toString(),fontSize=11.sp,
-                                        color=if(level>=3) MaterialTheme.colorScheme.onPrimary else ink)
-                                }
+                                val amount=days[d]?.expense ?: 0L
+                                HeatCell(Modifier.size(cell),d,amount,hidden,heatLevel(amount,peak),
+                                    d==selected,colors,shape,false,pick)
                             }
                         }
                     }
                 }
             }
         }
-        Line(Modifier.clip(soft).clickable(enabled=row.expenses>0) {
+    }
+}
+private fun weekMonthLabel(first:LocalDate,range:Period,week:Int):String {
+    val visible=(0L..6L).map { first.plusDays(it) }.filter { it>=range.start && it<=range.end }
+    val day=visible.firstOrNull { it.dayOfMonth==1 } ?: visible.firstOrNull().takeIf { week==0 }
+    return day?.let { "${it.monthValue}月" }.orEmpty()
+}
+@Composable private fun HeatCell(
+    modifier:Modifier,date:LocalDate,amount:Long,hidden:Boolean,level:Int,selected:Boolean,
+    colors:List<Color>,shape:RoundedCornerShape,showDay:Boolean,pick:(LocalDate)->Unit
+) {
+    val innerShape=when {
+        showDay && selected -> RoundedCornerShape(7.dp)
+        showDay -> shape
+        selected -> RoundedCornerShape(3.dp)
+        else -> shape
+    }
+    val textColor=when {
+        level>=4 -> MaterialTheme.colorScheme.onPrimary
+        level==0 -> muted
+        else -> ink
+    }
+    Box(modifier.clip(shape)
+        .then(if(selected) Modifier.border(if(showDay) 2.dp else 1.dp,accent,shape) else Modifier)
+        .semantics { contentDescription="$date 支出 "+money(amount,hidden) }
+        .clickable { pick(date) },Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(if(selected) (if(showDay) 3.dp else 1.5.dp) else 0.dp)
+            .clip(innerShape).background(colors[level.coerceIn(0,4)]))
+        if(showDay) Text(date.dayOfMonth.toString(),color=textColor,fontSize=12.sp,
+            fontWeight=if(level>=3 || selected) FontWeight.Bold else FontWeight.Medium)
+    }
+}
+@Composable private fun HeatSelection(m:BookModel,selected:LocalDate,row:Totals) {
+    val enabled=row.expenses>0
+    val shape=RoundedCornerShape(16.dp)
+    Row(Modifier.fillMaxWidth().clip(shape)
+        .background(if(enabled) tint.copy(alpha=.72f) else base,shape)
+        .clickable(enabled=enabled) {
             m.drill(selected.dayText()+" · 支出",Filter(kind=OUT).range(Period(selected)))
-        }.padding(vertical=6.dp)) {
-            Column(Modifier.weight(1f)) {
-                Title(selected.toString(),size=14)
-                Hint(if(row.expenses==0) "当天无支出" else "${row.expenses} 笔支出 · 查看明细")
-            }
-            Title("¥"+money(row.expense,m.hidden),size=16)
-            if(row.expenses>0) Glyph(I.ic_chevronright,size=16,color=accent)
+        }.padding(horizontal=12.dp,vertical=10.dp),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if(enabled) accent else paper),Alignment.Center) {
+            Text(selected.dayOfMonth.toString(),fontSize=14.sp,fontWeight=FontWeight.Bold,
+                color=if(enabled) MaterialTheme.colorScheme.onPrimary else muted)
         }
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+            Title(selected.toString(),size=14)
+            Hint(if(row.expenses==0) "当天无支出" else "${row.expenses} 笔支出 · 查看明细")
+        }
+        Title("¥"+money(row.expense,m.hidden),size=16)
+        if(enabled) Glyph(I.ic_chevronright,size=16,color=accent)
     }
 }
 private val chartColors=listOf(0xff149c82,0xffffb165,0xff79a3ed,0xffad90d6,0xfff38d88,0xff70bbc5,0xffb4c772,0xff8191a1).map { Color(it) }
