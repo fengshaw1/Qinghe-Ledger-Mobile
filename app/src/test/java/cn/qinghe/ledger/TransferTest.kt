@@ -25,6 +25,7 @@ class TransferTest : ActivityFixture() {
         awaitText("知道了")
         tap("知道了")
         waitForModel { m.meta.count == 2L }
+        ui.runOnIdle { check(m.meta.tags.values.any { it.name == "旧版测试" }) }
         ui.runOnIdle { m.navigate(Tab.CALENDAR); m.date(day) }
         awaitText("−2千")
         awaitText("+2千")
@@ -35,7 +36,17 @@ class TransferTest : ActivityFixture() {
         icon("账单图片")
         awaitText("1 / 1")
         icon("关闭预览")
-        icon("取消记账")
+        ui.onNodeWithText("标签").assertDoesNotExist()
+        ui.onNodeWithText("#旧版测试").assertDoesNotExist()
+        tap("保存")
+        waitForModel { !m.busy && m.draft == null }
+        ui.runOnIdle {
+            val tag = m.meta.tags.values.first { it.name == "旧版测试" }
+            BookDb(ui.activity).use { db ->
+                val count = db.query("SELECT count(*) n FROM relations WHERE tag=?", tag.id).getJSONObject(0).getInt("n")
+                check(count == 2) { "Legacy tag relations were lost after editing: $count" }
+            }
+        }
         ui.runOnIdle { m.navigate(Tab.STATS); m.range(month(day)) }
         awaitText("支出热力图")
         ui.onNodeWithText("1 笔支出 · 查看明细").performScrollTo().performClick()
@@ -43,11 +54,12 @@ class TransferTest : ActivityFixture() {
         ui.onNodeWithText("+1,999.99").assertDoesNotExist()
         icon("返回统计")
         awaitText("支出热力图")
-        ui.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(4)
-        ui.onNodeWithText("#旧版测试").performScrollTo().performClick()
-        awaitText("共 2 笔账单")
+        ui.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(3)
+        ui.onNodeWithText("标签统计").assertDoesNotExist()
+        ui.onNodeWithText("#旧版测试").assertDoesNotExist()
         ui.runOnIdle { m.navigate(Tab.BOOK) }
         icon("筛选")
+        ui.onNodeWithText("标签").assertDoesNotExist()
         ui.onNodeWithText("支出 · ⭐ 同名分类").assertExists()
         ui.onNodeWithText("收入 · ⭐ 同名分类").performScrollTo().performClick()
         tap("查看账单")
@@ -63,6 +75,8 @@ class TransferTest : ActivityFixture() {
         ui.runOnIdle { m.inspect(uri) }
         awaitText("导入预览")
         check(m.preview?.getInt("skipped") == 2 && m.preview?.getInt("newPhotos") == 0)
+        ui.onNodeWithText("将新增 0 笔，跳过 2 笔重复账单。新增 0 个分类。").assertExists()
+        ui.onAllNodesWithText("个标签", substring = true).assertCountEquals(0)
         tap("知道了")
         ui.runOnIdle {
             val a = ui.activity

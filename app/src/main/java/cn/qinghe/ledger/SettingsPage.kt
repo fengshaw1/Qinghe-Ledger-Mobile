@@ -33,7 +33,7 @@ import kotlinx.coroutines.delay
 
 private fun timestamp(t:Long) = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
 private const val privateFile = "文件未加密，含个人收支信息，请妥善保管。"
-private const val access = "开启后，切到其他应用或锁屏时，电脑仍可只读查看账单、备注和统计。共享期间会显示常驻通知，随时可以断开。关闭后仅在青禾记账处于前台时共享。\n\n电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。"
+private const val access = "开启后，切到其他应用或锁屏时，电脑仍可只读查看账单、备注和统计。共享期间会显示常驻通知，随时可以断开。关闭后仅在青禾记账处于前台时共享。\n\n电脑可以读取所有账单、金额、日期、备注、分类、统计和图片数量，无法修改账单或查看照片。"
 
 @Composable private fun Menu(icon:Int,title:String,hint:String,click:()->Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick=click).padding(12.dp,13.dp),
@@ -94,7 +94,6 @@ private const val access = "开启后，切到其他应用或锁屏时，电脑�
         SectionLabel("账本管理")
         MenuCard {
             Menu(I.ic_layoutgrid,"分类管理","${m.meta.categories.size} 个") {m.manager=OUT}
-            Menu(I.ic_tags,"标签管理","${m.meta.tags.size} 个") {m.manager="tag"}
             Menu(I.ic_monitor,"连接电脑",desk) {m.computers=true;m.command("state")}
         }
         Line {
@@ -138,7 +137,7 @@ private const val access = "开启后，切到其他应用或锁屏时，电脑�
         }
     }
     when(dialog) {
-        "archive" -> Confirm("完整备份 ZIP","$count 笔账单，包含图片、分类和标签。\n\n恢复时，请在「我的 → 导入与恢复」中选择原始 ZIP，无需解压。\n\n$privateFile","保存完整备份",::close) {
+        "archive" -> Confirm("完整备份 ZIP","$count 笔账单，包含图片、分类等完整数据。\n\n恢复时，请在「我的 → 导入与恢复」中选择原始 ZIP，无需解压。\n\n$privateFile","保存完整备份",::close) {
             close();action("archive")
         }
         "export" -> Modal("导出 CSV",::close) {
@@ -188,8 +187,8 @@ private const val access = "开启后，切到其他应用或锁屏时，电脑�
                 AmountText(money(row.getLong("cents")*(if(row.getString("kind")==IN) 1 else -1),m.hidden), size = 14.sp)
             }
         }
-        Text("将新增 $added 笔，跳过 $skipped 笔重复账单。新增 $cats 个分类、$tags 个标签。")
-        Hint("账单 ID 相同时保留本机记录和图片。同类型的同名分类、同名标签会合并。")
+        Text("将新增 $added 笔，跳过 $skipped 笔重复账单。新增 $cats 个分类。")
+        Hint("账单 ID 相同时保留本机记录和图片。同类型的同名分类会合并，旧账本的其他数据会一并保留。")
     }
 }
 @Composable private fun Identity(h:JSONObject) {
@@ -261,7 +260,7 @@ private const val access = "开启后，切到其他应用或锁屏时，电脑�
                         Title(state.optString("check"),size=26)
                     }
                 }
-                Panel { Title("只读共享");Hint("电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。") }
+                Panel { Title("只读共享");Hint("电脑可以读取所有账单、金额、日期、备注、分类、统计和图片数量，无法修改账单或查看照片。") }
                 val id=review?.optString("handle").orEmpty()
                 if(phase=="review") {
                     val expires=pending.optLong("expiresAt")
@@ -309,7 +308,7 @@ private const val access = "开启后，切到其他应用或锁屏时，电脑�
                     Primary("扫描电脑二维码") {action("scan")}
                     Link("粘贴配对码") {dialog="paste"}
                 }
-                Panel { Title("只读共享");Hint("电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。") }
+                Panel { Title("只读共享");Hint("电脑可以读取所有账单、金额、日期、备注、分类、统计和图片数量，无法修改账单或查看照片。") }
             }
         }
     }

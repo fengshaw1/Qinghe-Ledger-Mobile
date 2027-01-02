@@ -87,7 +87,7 @@ import androidx.compose.ui.text.input.ImeAction
         if (filtered) {
             val f = detail?.filter ?: m.filters
             val info = listOfNotNull(f.kind.takeIf(String::isNotEmpty)?.let(::kindName),
-                m.meta.categories[f.category]?.let { it.filterText(f.kind) }, m.meta.tags[f.tag]?.display,
+                m.meta.categories[f.category]?.let { it.filterText(f.kind) },
                 f.q.takeIf(String::isNotEmpty), when (f.photo) { "yes" -> "有图片"; "no" -> "无图片"; else -> null },
                 if (f.start == null && f.end == null) "全部日期" else "${f.start ?: "最早"} 至 ${f.end ?: "不限"}"
             ).joinToString(" · ")
@@ -178,8 +178,6 @@ import androidx.compose.ui.text.input.ImeAction
             Badge(cat?.emoji.orEmpty())
             Column(Modifier.weight(1f)) {
                 Title(cat?.title.orEmpty(), size = 15)
-                if (b.tags.isNotEmpty()) Text(b.tags.mapNotNull { m.meta.tags[it]?.name }.joinToString(" ") { "#$it" },
-                    fontSize = 12.sp,color = accent,maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (b.note.isNotEmpty()) Text(b.note,fontSize = 13.sp,color = muted,maxLines = 1,overflow = TextOverflow.Ellipsis)
             }
             b.photos.firstOrNull()?.let { Photo(m,it,true,Modifier.size(34.dp).clip(soft)) }
@@ -295,11 +293,6 @@ import androidx.compose.ui.text.input.ImeAction
             m.meta.categories.values.filter { f.kind=="" || it.kind==f.kind }.forEach { c ->
                 Chip(c.filterText(f.kind),f.category==c.id) { f=f.copy(category=c.id) }
             }
-        }
-        Title("标签",size = 15)
-        Chips {
-            Chip("全部",f.tag=="") { f=f.copy(tag="") }
-            m.meta.tags.values.forEach { t -> Chip(t.display,f.tag==t.id) { f=f.copy(tag=t.id) } }
         }
         Title("账单图片",size = 15)
         Chips {

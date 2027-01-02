@@ -711,7 +711,7 @@ class BackgroundShareUiTest : BackgroundShareSettingsFixture() {
             model.refreshNotificationPermission()
         }
         openComputers()
-        awaitText("开启后，切到其他应用或锁屏时，电脑仍可只读查看账单、备注和统计。共享期间会显示常驻通知，随时可以断开。关闭后仅在青禾记账处于前台时共享。\n\n电脑可以读取所有账单、金额、日期、备注、分类、标签、统计和图片数量，无法修改账单或查看照片。")
+        awaitText("开启后，切到其他应用或锁屏时，电脑仍可只读查看账单、备注和统计。共享期间会显示常驻通知，随时可以断开。关闭后仅在青禾记账处于前台时共享。\n\n电脑可以读取所有账单、金额、日期、备注、分类、统计和图片数量，无法修改账单或查看照片。")
         awaitText("无法显示常驻通知，建议在系统设置中允许通知")
         awaitText("允许通知")
         awaitText("通知设置")
