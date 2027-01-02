@@ -61,7 +61,6 @@ import kotlin.math.*
             if(s.total.n>0) {
                 item { Distribution(m,s) }
                 item { Trend(m,s) }
-                item { Tags(m,s) }
             }
         }
     }
@@ -344,26 +343,6 @@ private fun sliceColor(i:Int)=chartColors.getOrNull(i) ?: Color.hsl((i*137%360).
                 }
             }
             Line { Hint(m.period.start.dayText());Hint("点按柱形查看");Hint(m.period.end.dayText()) }
-        }
-    }
-}
-@Composable private fun Tags(m:BookModel,s:Stats) {
-    Panel {
-        Title("标签统计")
-        if(s.tags.isEmpty()) {
-            Hint("这段时间还没有带标签的账单")
-            Link("记一笔") { m.start(m.statDate()) }
-        } else {
-            Line { Hint("标签",Modifier.weight(1f));Hint("支出",Modifier.weight(1f));Hint("收入",Modifier.weight(1f)) }
-            s.tags.entries.sortedByDescending { it.value.income.toDouble()+it.value.expense }.forEach { (id,t) ->
-                val label="#"+m.meta.tags[id]?.name.orEmpty()
-                Line(Modifier.clip(soft).clickable { m.drill(label,Filter(tag=id).range(m.period)) }.padding(vertical=10.dp)) {
-                    Title(label,Modifier.weight(1f),14)
-                    AmountText(money(t.expense,m.hidden), Modifier.weight(1f), size = 13.sp)
-                    AmountText(money(t.income,m.hidden), Modifier.weight(1f), size = 13.sp, color = accent)
-                }
-            }
-            Hint("一笔账单有多个标签时，会分别计入对应标签。")
         }
     }
 }

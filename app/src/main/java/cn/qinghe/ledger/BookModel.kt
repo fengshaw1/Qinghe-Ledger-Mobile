@@ -291,7 +291,7 @@ internal class BookModel(app: Application) : AndroidViewModel(app) {
         preview = null
         runTask({ files.restore().also { desk.changed() } }) {
             message = "导入完成\n新增 ${it.optInt("added")} 笔，跳过 ${it.optInt("skipped")} 笔，恢复 ${it.optInt("newPhotos")} 张图片。" +
-                "\n新增 ${it.optInt("newCategories")} 个分类、${it.optInt("newTags")} 个标签。"
+                "\n新增 ${it.optInt("newCategories")} 个分类。"
             reload(true)
         }
     }

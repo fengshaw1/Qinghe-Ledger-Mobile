@@ -98,9 +98,6 @@ import java.io.File
                     repeat(4-group.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            if(d.tags.isNotEmpty()) Chips {
-                d.tags.mapNotNull { m.meta.tags[it] }.forEach { t -> Chip("#"+t.display,true) { dialog="tags" } }
-            }
             if(d.photos.isNotEmpty()) LazyRow(Modifier.padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(d.photos) { i,name ->
                     Photo(m,name,true,Modifier.size(70.dp).clip(soft).clickable { photo=i;dialog="view" })
@@ -113,11 +110,9 @@ import java.io.File
                 Glyph(I.ic_pencil,size=17,color=muted)
                 Text(d.note.ifBlank { "添加备注" }, Modifier.padding(start = 4.dp),fontSize=14.sp,color=muted,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
-            listOf(Triple("tags",I.ic_tag,if (d.tags.isEmpty()) "标签" else "标签 ${d.tags.size}"),Triple("photo",I.ic_camera,"图片")).forEach { (key,icon,label) ->
-                Row(Modifier.clip(soft).clickable { dialog=key }.padding(8.dp,14.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Glyph(icon,size=17)
-                    Text(label, Modifier.padding(start = 4.dp), fontSize=14.sp)
-                }
+            Row(Modifier.clip(soft).clickable { dialog="photo" }.padding(8.dp,14.dp),verticalAlignment=Alignment.CenterVertically) {
+                Glyph(I.ic_camera,size=17)
+                Text("图片", Modifier.padding(start = 4.dp), fontSize=14.sp)
             }
         }
         Keyboard(m::key)
@@ -138,19 +133,6 @@ import java.io.File
                     placeholder={Text("写下这笔钱的用途…")})
                 Hint("${memo.length} / 20000")
             }
-        }
-        "tags" -> {
-            var selected by remember { mutableStateOf(d.tags) }
-            var creating by remember { mutableStateOf(false) }
-            Modal("选择标签",::close,{ Primary("完成 · ${selected.size}") { m.updateDraft { it.copy(tags=selected) };close() } }) {
-                Chips {
-                    m.meta.tags.values.forEach { t -> Chip(t.display,t.id in selected) {
-                        selected=if (t.id in selected) selected-t.id else selected+t.id
-                    } }
-                    Chip("＋ 新建标签") { creating=true }
-                }
-            }
-            if(creating) LabelForm(m,"tag",null,{creating=false}) { selected=selected+it;creating=false }
         }
         "photo" -> Modal("添加图片",::close) {
             Primary("拍照") { close();action("camera") }
